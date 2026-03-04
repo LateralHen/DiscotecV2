@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
-
-namespace Discotec2.Forms
+﻿namespace Discotec2.Forms
 {
     public partial class MainForm : Form
     {
@@ -39,9 +31,9 @@ namespace Discotec2.Forms
             // 1. Disabilita il menu principale per "bloccare" l'utente
             menuStrip1.Enabled = false;
             // Posiziona il pannello al centro o dove preferisci
-            ArticoliPanel.Location = new Point(50, 80);
-            ArticoliPanel.Visible = true;
-            ArticoliPanel.BringToFront(); // Indispensabile!
+            VenditaPanel.Location = new Point(50, 80);
+            VenditaPanel.Visible = true;
+            VenditaPanel.BringToFront(); // Indispensabile!
             CodiceBox.Focus();
         }
 
@@ -52,7 +44,7 @@ namespace Discotec2.Forms
             CodiceBox.Clear();
 
             // 2. Nasconde il pannello di login
-            ArticoliPanel.Visible = false;
+            VenditaPanel.Visible = false;
 
             // 3. Riabilita il menu principale
             menuStrip1.Enabled = true;
@@ -80,7 +72,7 @@ namespace Discotec2.Forms
             // era una finestra indipendente navigabile.
             frmElenco.Show();
         }
-        
+
         private void CodiceBox_KeyDown(object sender, KeyEventArgs e)
         {
             // Controlla se il tasto premuto è "Invio" (Enter)
@@ -96,16 +88,22 @@ namespace Discotec2.Forms
 
         private void venditaToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // 1. Disabilita il menu principale per "bloccare" l'utente
+            menuStrip1.Enabled = false;
+            // Posiziona il pannello al centro o dove preferisci
+            VenditaPanel.Location = new Point(50, 80);
+            VenditaPanel.Visible = true;
+            VenditaPanel.BringToFront();
+            CodiceVenditaBox.Focus();
         }
 
-        private void VenditaLabel_Click(object sender, EventArgs e)
+        private void EsciVenditaButton_Click(object sender, EventArgs e)
         {
+            // 2. Nasconde il pannello di login
+            VenditaPanel.Visible = false;
 
-        }
-
-        private void label5_Click(object sender, EventArgs e)
-        {
-
+            // 3. Riabilita il menu principale
+            menuStrip1.Enabled = true;
         }
     }
 }
