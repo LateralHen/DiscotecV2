@@ -57,6 +57,7 @@
             nuovoToolStripMenuItem.Name = "nuovoToolStripMenuItem";
             nuovoToolStripMenuItem.Size = new Size(55, 20);
             nuovoToolStripMenuItem.Text = "Nuovo";
+            nuovoToolStripMenuItem.Click += nuovoToolStripMenuItem_Click;
             // 
             // dEToolStripMenuItem
             // 
@@ -69,6 +70,7 @@
             modificaToolStripMenuItem.Name = "modificaToolStripMenuItem";
             modificaToolStripMenuItem.Size = new Size(66, 20);
             modificaToolStripMenuItem.Text = "Modifica";
+            modificaToolStripMenuItem.Click += modificaToolStripMenuItem_Click;
             // 
             // eliminaToolStripMenuItem
             // 
@@ -122,6 +124,7 @@
             dgvArticoli.Size = new Size(800, 426);
             dgvArticoli.TabIndex = 1;
             dgvArticoli.CellDoubleClick += dgvArticoli_CellDoubleClick;
+            dgvArticoli.KeyDown += dgvArticoli_KeyDown;
             // 
             // Elenco1Form
             // 

@@ -61,16 +61,16 @@
             uscitaToolStripMenuItem = new ToolStripMenuItem();
             RicArticoloTitolo = new Label();
             ArticoliPanel = new Panel();
-            label1 = new Label();
+            RicercaArticoliLabel = new Label();
             AnnullaCodiceButton = new Button();
             CercaCodiceButton = new Button();
             CodiceBox = new TextBox();
             VenditaPanel = new Panel();
-            ClienteBox = new TextBox();
-            Esistenza = new TextBox();
-            QuantitàBox = new TextBox();
-            SiglaBox = new TextBox();
-            MarcaBox = new TextBox();
+            ClienteVenditaBox = new TextBox();
+            EsistenzaVenditaBox = new TextBox();
+            QuantitaVenditaBox = new TextBox();
+            SiglaVenditaBox = new TextBox();
+            MarcaVenditaBox = new TextBox();
             CodiceVenditaBox = new TextBox();
             label8 = new Label();
             label7 = new Label();
@@ -78,7 +78,7 @@
             label5 = new Label();
             MarcaVenditaLabel = new Label();
             CodiceVenditaLabel = new Label();
-            TitoloVenditalabel = new Label();
+            TitoloVendita = new Label();
             ConfermaVenditaButton = new Button();
             EsciVenditaButton = new Button();
             VenditaTitoloLabel = new Label();
@@ -113,45 +113,51 @@
             // globaleToolStripMenuItem
             // 
             globaleToolStripMenuItem.Name = "globaleToolStripMenuItem";
-            globaleToolStripMenuItem.Size = new Size(143, 22);
+            globaleToolStripMenuItem.Size = new Size(180, 22);
             globaleToolStripMenuItem.Text = "Globale";
             globaleToolStripMenuItem.Click += globaleToolStripMenuItem_Click;
             // 
             // marcaToolStripMenuItem
             // 
             marcaToolStripMenuItem.Name = "marcaToolStripMenuItem";
-            marcaToolStripMenuItem.Size = new Size(143, 22);
+            marcaToolStripMenuItem.Size = new Size(180, 22);
             marcaToolStripMenuItem.Text = "Marca";
+            marcaToolStripMenuItem.Click += marcaToolStripMenuItem_Click;
             // 
             // siglaToolStripMenuItem
             // 
             siglaToolStripMenuItem.Name = "siglaToolStripMenuItem";
-            siglaToolStripMenuItem.Size = new Size(143, 22);
+            siglaToolStripMenuItem.Size = new Size(180, 22);
             siglaToolStripMenuItem.Text = "Sigla";
+            siglaToolStripMenuItem.Click += siglaToolStripMenuItem_Click;
             // 
             // autoreToolStripMenuItem
             // 
             autoreToolStripMenuItem.Name = "autoreToolStripMenuItem";
-            autoreToolStripMenuItem.Size = new Size(143, 22);
+            autoreToolStripMenuItem.Size = new Size(180, 22);
             autoreToolStripMenuItem.Text = "Autore";
+            autoreToolStripMenuItem.Click += autoreToolStripMenuItem_Click;
             // 
             // esecutoreToolStripMenuItem
             // 
             esecutoreToolStripMenuItem.Name = "esecutoreToolStripMenuItem";
-            esecutoreToolStripMenuItem.Size = new Size(143, 22);
+            esecutoreToolStripMenuItem.Size = new Size(180, 22);
             esecutoreToolStripMenuItem.Text = "Esecutore";
+            esecutoreToolStripMenuItem.Click += esecutoreToolStripMenuItem_Click;
             // 
             // genereToolStripMenuItem
             // 
             genereToolStripMenuItem.Name = "genereToolStripMenuItem";
-            genereToolStripMenuItem.Size = new Size(143, 22);
+            genereToolStripMenuItem.Size = new Size(180, 22);
             genereToolStripMenuItem.Text = "Genere";
+            genereToolStripMenuItem.Click += genereToolStripMenuItem_Click;
             // 
             // distribuzioneToolStripMenuItem
             // 
             distribuzioneToolStripMenuItem.Name = "distribuzioneToolStripMenuItem";
-            distribuzioneToolStripMenuItem.Size = new Size(143, 22);
+            distribuzioneToolStripMenuItem.Size = new Size(180, 22);
             distribuzioneToolStripMenuItem.Text = "Distribuzione";
+            distribuzioneToolStripMenuItem.Click += distribuzioneToolStripMenuItem_Click;
             // 
             // fornitoriToolStripMenuItem
             // 
@@ -301,7 +307,7 @@
             // 
             ArticoliPanel.BackColor = SystemColors.ButtonShadow;
             ArticoliPanel.BorderStyle = BorderStyle.Fixed3D;
-            ArticoliPanel.Controls.Add(label1);
+            ArticoliPanel.Controls.Add(RicercaArticoliLabel);
             ArticoliPanel.Controls.Add(AnnullaCodiceButton);
             ArticoliPanel.Controls.Add(CercaCodiceButton);
             ArticoliPanel.Controls.Add(CodiceBox);
@@ -312,15 +318,15 @@
             ArticoliPanel.TabIndex = 1;
             ArticoliPanel.Visible = false;
             // 
-            // label1
+            // RicercaArticoliLabel
             // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 13F);
-            label1.Location = new Point(26, 58);
-            label1.Name = "label1";
-            label1.Size = new Size(66, 25);
-            label1.TabIndex = 4;
-            label1.Text = "Codice";
+            RicercaArticoliLabel.AutoSize = true;
+            RicercaArticoliLabel.Font = new Font("Segoe UI", 13F);
+            RicercaArticoliLabel.Location = new Point(26, 58);
+            RicercaArticoliLabel.Name = "RicercaArticoliLabel";
+            RicercaArticoliLabel.Size = new Size(66, 25);
+            RicercaArticoliLabel.TabIndex = 4;
+            RicercaArticoliLabel.Text = "Codice";
             // 
             // AnnullaCodiceButton
             // 
@@ -355,11 +361,11 @@
             // 
             VenditaPanel.BackColor = SystemColors.ButtonShadow;
             VenditaPanel.BorderStyle = BorderStyle.Fixed3D;
-            VenditaPanel.Controls.Add(ClienteBox);
-            VenditaPanel.Controls.Add(Esistenza);
-            VenditaPanel.Controls.Add(QuantitàBox);
-            VenditaPanel.Controls.Add(SiglaBox);
-            VenditaPanel.Controls.Add(MarcaBox);
+            VenditaPanel.Controls.Add(ClienteVenditaBox);
+            VenditaPanel.Controls.Add(EsistenzaVenditaBox);
+            VenditaPanel.Controls.Add(QuantitaVenditaBox);
+            VenditaPanel.Controls.Add(SiglaVenditaBox);
+            VenditaPanel.Controls.Add(MarcaVenditaBox);
             VenditaPanel.Controls.Add(CodiceVenditaBox);
             VenditaPanel.Controls.Add(label8);
             VenditaPanel.Controls.Add(label7);
@@ -367,7 +373,7 @@
             VenditaPanel.Controls.Add(label5);
             VenditaPanel.Controls.Add(MarcaVenditaLabel);
             VenditaPanel.Controls.Add(CodiceVenditaLabel);
-            VenditaPanel.Controls.Add(TitoloVenditalabel);
+            VenditaPanel.Controls.Add(TitoloVendita);
             VenditaPanel.Controls.Add(ConfermaVenditaButton);
             VenditaPanel.Controls.Add(EsciVenditaButton);
             VenditaPanel.Controls.Add(VenditaTitoloLabel);
@@ -377,40 +383,43 @@
             VenditaPanel.TabIndex = 2;
             VenditaPanel.Visible = false;
             // 
-            // ClienteBox
+            // ClienteVenditaBox
             // 
-            ClienteBox.Location = new Point(126, 229);
-            ClienteBox.Name = "ClienteBox";
-            ClienteBox.Size = new Size(79, 23);
-            ClienteBox.TabIndex = 15;
+            ClienteVenditaBox.Location = new Point(126, 229);
+            ClienteVenditaBox.Name = "ClienteVenditaBox";
+            ClienteVenditaBox.Size = new Size(79, 23);
+            ClienteVenditaBox.TabIndex = 15;
             // 
-            // Esistenza
+            // EsistenzaVenditaBox
             // 
-            Esistenza.Location = new Point(126, 197);
-            Esistenza.Name = "Esistenza";
-            Esistenza.Size = new Size(79, 23);
-            Esistenza.TabIndex = 14;
+            EsistenzaVenditaBox.ForeColor = SystemColors.WindowFrame;
+            EsistenzaVenditaBox.Location = new Point(126, 197);
+            EsistenzaVenditaBox.Name = "EsistenzaVenditaBox";
+            EsistenzaVenditaBox.Size = new Size(79, 23);
+            EsistenzaVenditaBox.TabIndex = 14;
+            EsistenzaVenditaBox.Text = "0";
             // 
-            // QuantitàBox
+            // QuantitaVenditaBox
             // 
-            QuantitàBox.Location = new Point(126, 165);
-            QuantitàBox.Name = "QuantitàBox";
-            QuantitàBox.Size = new Size(79, 23);
-            QuantitàBox.TabIndex = 13;
+            QuantitaVenditaBox.Location = new Point(126, 165);
+            QuantitaVenditaBox.Name = "QuantitaVenditaBox";
+            QuantitaVenditaBox.Size = new Size(79, 23);
+            QuantitaVenditaBox.TabIndex = 13;
+            QuantitaVenditaBox.Text = "1";
             // 
-            // SiglaBox
+            // SiglaVenditaBox
             // 
-            SiglaBox.Location = new Point(126, 133);
-            SiglaBox.Name = "SiglaBox";
-            SiglaBox.Size = new Size(178, 23);
-            SiglaBox.TabIndex = 12;
+            SiglaVenditaBox.Location = new Point(126, 133);
+            SiglaVenditaBox.Name = "SiglaVenditaBox";
+            SiglaVenditaBox.Size = new Size(178, 23);
+            SiglaVenditaBox.TabIndex = 12;
             // 
-            // MarcaBox
+            // MarcaVenditaBox
             // 
-            MarcaBox.Location = new Point(126, 101);
-            MarcaBox.Name = "MarcaBox";
-            MarcaBox.Size = new Size(178, 23);
-            MarcaBox.TabIndex = 11;
+            MarcaVenditaBox.Location = new Point(126, 101);
+            MarcaVenditaBox.Name = "MarcaVenditaBox";
+            MarcaVenditaBox.Size = new Size(178, 23);
+            MarcaVenditaBox.TabIndex = 11;
             // 
             // CodiceVenditaBox
             // 
@@ -418,6 +427,7 @@
             CodiceVenditaBox.Name = "CodiceVenditaBox";
             CodiceVenditaBox.Size = new Size(178, 23);
             CodiceVenditaBox.TabIndex = 10;
+            CodiceVenditaBox.KeyDown += CodiceVenditaBox_KeyDown;
             // 
             // label8
             // 
@@ -479,18 +489,18 @@
             CodiceVenditaLabel.TabIndex = 4;
             CodiceVenditaLabel.Text = "Codice";
             // 
-            // TitoloVenditalabel
+            // TitoloVendita
             // 
-            TitoloVenditalabel.BackColor = Color.Navy;
-            TitoloVenditalabel.Dock = DockStyle.Top;
-            TitoloVenditalabel.Font = new Font("Segoe UI", 20F);
-            TitoloVenditalabel.ForeColor = SystemColors.Control;
-            TitoloVenditalabel.Location = new Point(0, 0);
-            TitoloVenditalabel.Name = "TitoloVenditalabel";
-            TitoloVenditalabel.Size = new Size(373, 37);
-            TitoloVenditalabel.TabIndex = 3;
-            TitoloVenditalabel.Text = "Vendita per codice a barre";
-            TitoloVenditalabel.TextAlign = ContentAlignment.MiddleCenter;
+            TitoloVendita.BackColor = Color.Navy;
+            TitoloVendita.Dock = DockStyle.Top;
+            TitoloVendita.Font = new Font("Segoe UI", 20F);
+            TitoloVendita.ForeColor = SystemColors.Control;
+            TitoloVendita.Location = new Point(0, 0);
+            TitoloVendita.Name = "TitoloVendita";
+            TitoloVendita.Size = new Size(373, 37);
+            TitoloVendita.TabIndex = 3;
+            TitoloVendita.Text = "Vendita per codice a barre";
+            TitoloVendita.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // ConfermaVenditaButton
             // 
@@ -500,6 +510,7 @@
             ConfermaVenditaButton.TabIndex = 2;
             ConfermaVenditaButton.Text = "Conferma";
             ConfermaVenditaButton.UseVisualStyleBackColor = true;
+            ConfermaVenditaButton.Click += ConfermaVenditaButton_Click;
             // 
             // EsciVenditaButton
             // 
@@ -582,7 +593,7 @@
         private Button AnnullaCodiceButton;
         private Button CercaCodiceButton;
         private TextBox CodiceBox;
-        private Label label1;
+        private Label RicercaArticoliLabel;
         private Panel VenditaPanel;
         private Label VenditaTitoloLabel;
         private Button ConfermaVenditaButton;
@@ -591,12 +602,12 @@
         private Label label5;
         private Label MarcaVenditaLabel;
         private Label CodiceVenditaLabel;
-        private Label TitoloVenditalabel;
-        private TextBox ClienteBox;
-        private TextBox Esistenza;
-        private TextBox QuantitàBox;
-        private TextBox SiglaBox;
-        private TextBox MarcaBox;
+        private Label TitoloVendita;
+        private TextBox ClienteVenditaBox;
+        private TextBox EsistenzaVenditaBox;
+        private TextBox QuantitaVenditaBox;
+        private TextBox SiglaVenditaBox;
+        private TextBox MarcaVenditaBox;
         private TextBox CodiceVenditaBox;
         private Label label8;
         private Label label7;
