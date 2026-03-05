@@ -93,7 +93,7 @@ namespace Discotec2.Forms
         {
             try
             {
-                using (var cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;"))
+                using (var cn = new SqliteConnection(@"Data Source=Discotec.db;"))
                 {
                     cn.Open();
                     string sql = "SELECT * FROM Articoli WHERE Codice = @cod";
@@ -175,7 +175,7 @@ namespace Discotec2.Forms
             {
                 try
                 {
-                    using (var cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;"))
+                    using (var cn = new SqliteConnection(@"Data Source=Discotec.db;"))
                     {
                         cn.Open();
                         // Usiamo una query parametrizzata per la massima sicurezza

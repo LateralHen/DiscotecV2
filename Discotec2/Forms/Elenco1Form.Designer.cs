@@ -30,7 +30,7 @@
         {
             menuStrip1 = new MenuStrip();
             nuovoToolStripMenuItem = new ToolStripMenuItem();
-            dEToolStripMenuItem = new ToolStripMenuItem();
+            DettaglioToolStripMenuItem = new ToolStripMenuItem();
             modificaToolStripMenuItem = new ToolStripMenuItem();
             eliminaToolStripMenuItem = new ToolStripMenuItem();
             stampaToolStripMenuItem = new ToolStripMenuItem();
@@ -39,73 +39,77 @@
             precedentiToolStripMenuItem = new ToolStripMenuItem();
             fineToolStripMenuItem = new ToolStripMenuItem();
             dgvArticoli = new DataGridView();
+            printDocument1 = new System.Drawing.Printing.PrintDocument();
             menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvArticoli).BeginInit();
             SuspendLayout();
             // 
             // menuStrip1
             // 
-            menuStrip1.Items.AddRange(new ToolStripItem[] { nuovoToolStripMenuItem, dEToolStripMenuItem, modificaToolStripMenuItem, eliminaToolStripMenuItem, stampaToolStripMenuItem, cercaToolStripMenuItem, successiviToolStripMenuItem, precedentiToolStripMenuItem, fineToolStripMenuItem });
+            menuStrip1.Font = new Font("Segoe UI", 11F);
+            menuStrip1.Items.AddRange(new ToolStripItem[] { nuovoToolStripMenuItem, DettaglioToolStripMenuItem, modificaToolStripMenuItem, eliminaToolStripMenuItem, stampaToolStripMenuItem, cercaToolStripMenuItem, successiviToolStripMenuItem, precedentiToolStripMenuItem, fineToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(800, 24);
+            menuStrip1.Size = new Size(800, 28);
             menuStrip1.TabIndex = 0;
             menuStrip1.Text = "menuStrip1";
             // 
             // nuovoToolStripMenuItem
             // 
             nuovoToolStripMenuItem.Name = "nuovoToolStripMenuItem";
-            nuovoToolStripMenuItem.Size = new Size(55, 20);
+            nuovoToolStripMenuItem.Size = new Size(65, 24);
             nuovoToolStripMenuItem.Text = "Nuovo";
             nuovoToolStripMenuItem.Click += nuovoToolStripMenuItem_Click;
             // 
-            // dEToolStripMenuItem
+            // DettaglioToolStripMenuItem
             // 
-            dEToolStripMenuItem.Name = "dEToolStripMenuItem";
-            dEToolStripMenuItem.Size = new Size(67, 20);
-            dEToolStripMenuItem.Text = "Dettaglio";
+            DettaglioToolStripMenuItem.Name = "DettaglioToolStripMenuItem";
+            DettaglioToolStripMenuItem.Size = new Size(84, 24);
+            DettaglioToolStripMenuItem.Text = "Dettaglio";
+            DettaglioToolStripMenuItem.Click += DettaglioToolStripMenuItem_Click;
             // 
             // modificaToolStripMenuItem
             // 
             modificaToolStripMenuItem.Name = "modificaToolStripMenuItem";
-            modificaToolStripMenuItem.Size = new Size(66, 20);
+            modificaToolStripMenuItem.Size = new Size(80, 24);
             modificaToolStripMenuItem.Text = "Modifica";
             modificaToolStripMenuItem.Click += modificaToolStripMenuItem_Click;
             // 
             // eliminaToolStripMenuItem
             // 
             eliminaToolStripMenuItem.Name = "eliminaToolStripMenuItem";
-            eliminaToolStripMenuItem.Size = new Size(58, 20);
+            eliminaToolStripMenuItem.Size = new Size(70, 24);
             eliminaToolStripMenuItem.Text = "Elimina";
             // 
             // stampaToolStripMenuItem
             // 
             stampaToolStripMenuItem.Name = "stampaToolStripMenuItem";
-            stampaToolStripMenuItem.Size = new Size(59, 20);
+            stampaToolStripMenuItem.Size = new Size(72, 24);
             stampaToolStripMenuItem.Text = "Stampa";
+            stampaToolStripMenuItem.Click += stampaToolStripMenuItem_Click;
             // 
             // cercaToolStripMenuItem
             // 
             cercaToolStripMenuItem.Name = "cercaToolStripMenuItem";
-            cercaToolStripMenuItem.Size = new Size(49, 20);
+            cercaToolStripMenuItem.Size = new Size(58, 24);
             cercaToolStripMenuItem.Text = "Cerca";
             // 
             // successiviToolStripMenuItem
             // 
             successiviToolStripMenuItem.Name = "successiviToolStripMenuItem";
-            successiviToolStripMenuItem.Size = new Size(72, 20);
+            successiviToolStripMenuItem.Size = new Size(86, 24);
             successiviToolStripMenuItem.Text = "Successivi";
             // 
             // precedentiToolStripMenuItem
             // 
             precedentiToolStripMenuItem.Name = "precedentiToolStripMenuItem";
-            precedentiToolStripMenuItem.Size = new Size(75, 20);
+            precedentiToolStripMenuItem.Size = new Size(91, 24);
             precedentiToolStripMenuItem.Text = "Precedenti";
             // 
             // fineToolStripMenuItem
             // 
             fineToolStripMenuItem.Name = "fineToolStripMenuItem";
-            fineToolStripMenuItem.Size = new Size(41, 20);
+            fineToolStripMenuItem.Size = new Size(48, 24);
             fineToolStripMenuItem.Text = "Fine";
             fineToolStripMenuItem.Click += fineToolStripMenuItem_Click;
             // 
@@ -117,14 +121,18 @@
             dgvArticoli.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvArticoli.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvArticoli.Dock = DockStyle.Fill;
-            dgvArticoli.Location = new Point(0, 24);
+            dgvArticoli.Location = new Point(0, 28);
             dgvArticoli.Name = "dgvArticoli";
             dgvArticoli.ReadOnly = true;
             dgvArticoli.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvArticoli.Size = new Size(800, 426);
+            dgvArticoli.Size = new Size(800, 422);
             dgvArticoli.TabIndex = 1;
             dgvArticoli.CellDoubleClick += dgvArticoli_CellDoubleClick;
             dgvArticoli.KeyDown += dgvArticoli_KeyDown;
+            // 
+            // printDocument1
+            // 
+            printDocument1.PrintPage += printDocument1_PrintPage;
             // 
             // Elenco1Form
             // 
@@ -151,7 +159,7 @@
         private MenuStrip menuStrip1;
         private ToolStripMenuItem nuovoToolStripMenuItem;
         private DataGridView dgvArticoli;
-        private ToolStripMenuItem dEToolStripMenuItem;
+        private ToolStripMenuItem DettaglioToolStripMenuItem;
         private ToolStripMenuItem modificaToolStripMenuItem;
         private ToolStripMenuItem eliminaToolStripMenuItem;
         private ToolStripMenuItem stampaToolStripMenuItem;
@@ -159,5 +167,6 @@
         private ToolStripMenuItem successiviToolStripMenuItem;
         private ToolStripMenuItem precedentiToolStripMenuItem;
         private ToolStripMenuItem fineToolStripMenuItem;
+        private System.Drawing.Printing.PrintDocument printDocument1;
     }
 }

@@ -89,17 +89,18 @@
             // 
             // menuStrip1
             // 
+            menuStrip1.Font = new Font("Segoe UI", 11F);
             menuStrip1.Items.AddRange(new ToolStripItem[] { articoliToolStripMenuItem, ricercaToolStripMenuItem, fornitoriToolStripMenuItem, venditaToolStripMenuItem, stampaToolStripMenuItem, servizioToolStripMenuItem, uscitaToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(800, 24);
+            menuStrip1.Size = new Size(800, 28);
             menuStrip1.TabIndex = 0;
             menuStrip1.Text = "menuStrip1";
             // 
             // articoliToolStripMenuItem
             // 
             articoliToolStripMenuItem.Name = "articoliToolStripMenuItem";
-            articoliToolStripMenuItem.Size = new Size(57, 20);
+            articoliToolStripMenuItem.Size = new Size(69, 24);
             articoliToolStripMenuItem.Text = "Articoli";
             articoliToolStripMenuItem.Click += articoliToolStripMenuItem_Click;
             // 
@@ -107,55 +108,55 @@
             // 
             ricercaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { globaleToolStripMenuItem, marcaToolStripMenuItem, siglaToolStripMenuItem, autoreToolStripMenuItem, esecutoreToolStripMenuItem, genereToolStripMenuItem, distribuzioneToolStripMenuItem });
             ricercaToolStripMenuItem.Name = "ricercaToolStripMenuItem";
-            ricercaToolStripMenuItem.Size = new Size(57, 20);
+            ricercaToolStripMenuItem.Size = new Size(69, 24);
             ricercaToolStripMenuItem.Text = "Ricerca";
             // 
             // globaleToolStripMenuItem
             // 
             globaleToolStripMenuItem.Name = "globaleToolStripMenuItem";
-            globaleToolStripMenuItem.Size = new Size(180, 22);
+            globaleToolStripMenuItem.Size = new Size(166, 24);
             globaleToolStripMenuItem.Text = "Globale";
             globaleToolStripMenuItem.Click += globaleToolStripMenuItem_Click;
             // 
             // marcaToolStripMenuItem
             // 
             marcaToolStripMenuItem.Name = "marcaToolStripMenuItem";
-            marcaToolStripMenuItem.Size = new Size(180, 22);
+            marcaToolStripMenuItem.Size = new Size(166, 24);
             marcaToolStripMenuItem.Text = "Marca";
             marcaToolStripMenuItem.Click += marcaToolStripMenuItem_Click;
             // 
             // siglaToolStripMenuItem
             // 
             siglaToolStripMenuItem.Name = "siglaToolStripMenuItem";
-            siglaToolStripMenuItem.Size = new Size(180, 22);
+            siglaToolStripMenuItem.Size = new Size(166, 24);
             siglaToolStripMenuItem.Text = "Sigla";
             siglaToolStripMenuItem.Click += siglaToolStripMenuItem_Click;
             // 
             // autoreToolStripMenuItem
             // 
             autoreToolStripMenuItem.Name = "autoreToolStripMenuItem";
-            autoreToolStripMenuItem.Size = new Size(180, 22);
+            autoreToolStripMenuItem.Size = new Size(166, 24);
             autoreToolStripMenuItem.Text = "Autore";
             autoreToolStripMenuItem.Click += autoreToolStripMenuItem_Click;
             // 
             // esecutoreToolStripMenuItem
             // 
             esecutoreToolStripMenuItem.Name = "esecutoreToolStripMenuItem";
-            esecutoreToolStripMenuItem.Size = new Size(180, 22);
+            esecutoreToolStripMenuItem.Size = new Size(166, 24);
             esecutoreToolStripMenuItem.Text = "Esecutore";
             esecutoreToolStripMenuItem.Click += esecutoreToolStripMenuItem_Click;
             // 
             // genereToolStripMenuItem
             // 
             genereToolStripMenuItem.Name = "genereToolStripMenuItem";
-            genereToolStripMenuItem.Size = new Size(180, 22);
+            genereToolStripMenuItem.Size = new Size(166, 24);
             genereToolStripMenuItem.Text = "Genere";
             genereToolStripMenuItem.Click += genereToolStripMenuItem_Click;
             // 
             // distribuzioneToolStripMenuItem
             // 
             distribuzioneToolStripMenuItem.Name = "distribuzioneToolStripMenuItem";
-            distribuzioneToolStripMenuItem.Size = new Size(180, 22);
+            distribuzioneToolStripMenuItem.Size = new Size(166, 24);
             distribuzioneToolStripMenuItem.Text = "Distribuzione";
             distribuzioneToolStripMenuItem.Click += distribuzioneToolStripMenuItem_Click;
             // 
@@ -163,25 +164,25 @@
             // 
             fornitoriToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { elencoToolStripMenuItem, stampaToolStripMenuItem1 });
             fornitoriToolStripMenuItem.Name = "fornitoriToolStripMenuItem";
-            fornitoriToolStripMenuItem.Size = new Size(64, 20);
+            fornitoriToolStripMenuItem.Size = new Size(77, 24);
             fornitoriToolStripMenuItem.Text = "Fornitori";
             // 
             // elencoToolStripMenuItem
             // 
             elencoToolStripMenuItem.Name = "elencoToolStripMenuItem";
-            elencoToolStripMenuItem.Size = new Size(114, 22);
+            elencoToolStripMenuItem.Size = new Size(129, 24);
             elencoToolStripMenuItem.Text = "Elenco";
             // 
             // stampaToolStripMenuItem1
             // 
             stampaToolStripMenuItem1.Name = "stampaToolStripMenuItem1";
-            stampaToolStripMenuItem1.Size = new Size(114, 22);
+            stampaToolStripMenuItem1.Size = new Size(129, 24);
             stampaToolStripMenuItem1.Text = "Stampa";
             // 
             // venditaToolStripMenuItem
             // 
             venditaToolStripMenuItem.Name = "venditaToolStripMenuItem";
-            venditaToolStripMenuItem.Size = new Size(58, 20);
+            venditaToolStripMenuItem.Size = new Size(71, 24);
             venditaToolStripMenuItem.Text = "Vendita";
             venditaToolStripMenuItem.Click += venditaToolStripMenuItem_Click;
             // 
@@ -189,104 +190,108 @@
             // 
             stampaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { perTitoloToolStripMenuItem, fornitoriToolStripMenuItem1, marcaToolStripMenuItem1, autoreToolStripMenuItem1, esecutoreToolStripMenuItem1, vendutiDistribuzioneToolStripMenuItem, vendutiToolStripMenuItem });
             stampaToolStripMenuItem.Name = "stampaToolStripMenuItem";
-            stampaToolStripMenuItem.Size = new Size(59, 20);
+            stampaToolStripMenuItem.Size = new Size(72, 24);
             stampaToolStripMenuItem.Text = "Stampa";
             // 
             // perTitoloToolStripMenuItem
             // 
             perTitoloToolStripMenuItem.Name = "perTitoloToolStripMenuItem";
-            perTitoloToolStripMenuItem.Size = new Size(185, 22);
+            perTitoloToolStripMenuItem.Size = new Size(218, 24);
             perTitoloToolStripMenuItem.Text = "Per titolo";
+            perTitoloToolStripMenuItem.Click += perTitoloToolStripMenuItem_Click;
             // 
             // fornitoriToolStripMenuItem1
             // 
             fornitoriToolStripMenuItem1.Name = "fornitoriToolStripMenuItem1";
-            fornitoriToolStripMenuItem1.Size = new Size(185, 22);
+            fornitoriToolStripMenuItem1.Size = new Size(218, 24);
             fornitoriToolStripMenuItem1.Text = "Fornitori";
             // 
             // marcaToolStripMenuItem1
             // 
             marcaToolStripMenuItem1.Name = "marcaToolStripMenuItem1";
-            marcaToolStripMenuItem1.Size = new Size(185, 22);
+            marcaToolStripMenuItem1.Size = new Size(218, 24);
             marcaToolStripMenuItem1.Text = "Marca";
+            marcaToolStripMenuItem1.Click += marcaToolStripMenuItem1_Click;
             // 
             // autoreToolStripMenuItem1
             // 
             autoreToolStripMenuItem1.Name = "autoreToolStripMenuItem1";
-            autoreToolStripMenuItem1.Size = new Size(185, 22);
+            autoreToolStripMenuItem1.Size = new Size(218, 24);
             autoreToolStripMenuItem1.Text = "Autore";
+            autoreToolStripMenuItem1.Click += autoreToolStripMenuItem1_Click;
             // 
             // esecutoreToolStripMenuItem1
             // 
             esecutoreToolStripMenuItem1.Name = "esecutoreToolStripMenuItem1";
-            esecutoreToolStripMenuItem1.Size = new Size(185, 22);
+            esecutoreToolStripMenuItem1.Size = new Size(218, 24);
             esecutoreToolStripMenuItem1.Text = "Esecutore";
+            esecutoreToolStripMenuItem1.Click += esecutoreToolStripMenuItem1_Click;
             // 
             // vendutiDistribuzioneToolStripMenuItem
             // 
             vendutiDistribuzioneToolStripMenuItem.Name = "vendutiDistribuzioneToolStripMenuItem";
-            vendutiDistribuzioneToolStripMenuItem.Size = new Size(185, 22);
+            vendutiDistribuzioneToolStripMenuItem.Size = new Size(218, 24);
             vendutiDistribuzioneToolStripMenuItem.Text = "Venduti distribuzione";
             // 
             // vendutiToolStripMenuItem
             // 
             vendutiToolStripMenuItem.Name = "vendutiToolStripMenuItem";
-            vendutiToolStripMenuItem.Size = new Size(185, 22);
+            vendutiToolStripMenuItem.Size = new Size(218, 24);
             vendutiToolStripMenuItem.Text = "Venduti";
             // 
             // servizioToolStripMenuItem
             // 
             servizioToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { copieDiSicurenzaToolStripMenuItem, ripristinoDatiToolStripMenuItem, riorganizzazioneMensileToolStripMenuItem, impostaDistribuzioneToolStripMenuItem, caricamentoArchivioASCIIToolStripMenuItem, azzeraVendutiDistribuzioneToolStripMenuItem, azzeraVendutiToolStripMenuItem });
             servizioToolStripMenuItem.Name = "servizioToolStripMenuItem";
-            servizioToolStripMenuItem.Size = new Size(59, 20);
+            servizioToolStripMenuItem.Size = new Size(73, 24);
             servizioToolStripMenuItem.Text = "Servizio";
             // 
             // copieDiSicurenzaToolStripMenuItem
             // 
             copieDiSicurenzaToolStripMenuItem.Name = "copieDiSicurenzaToolStripMenuItem";
-            copieDiSicurenzaToolStripMenuItem.Size = new Size(222, 22);
+            copieDiSicurenzaToolStripMenuItem.Size = new Size(266, 24);
             copieDiSicurenzaToolStripMenuItem.Text = "Copie di sicurenza";
             // 
             // ripristinoDatiToolStripMenuItem
             // 
             ripristinoDatiToolStripMenuItem.Name = "ripristinoDatiToolStripMenuItem";
-            ripristinoDatiToolStripMenuItem.Size = new Size(222, 22);
+            ripristinoDatiToolStripMenuItem.Size = new Size(266, 24);
             ripristinoDatiToolStripMenuItem.Text = "Ripristino dati";
             // 
             // riorganizzazioneMensileToolStripMenuItem
             // 
             riorganizzazioneMensileToolStripMenuItem.Name = "riorganizzazioneMensileToolStripMenuItem";
-            riorganizzazioneMensileToolStripMenuItem.Size = new Size(222, 22);
+            riorganizzazioneMensileToolStripMenuItem.Size = new Size(266, 24);
             riorganizzazioneMensileToolStripMenuItem.Text = "Riorganizzazione mensile ";
             // 
             // impostaDistribuzioneToolStripMenuItem
             // 
             impostaDistribuzioneToolStripMenuItem.Name = "impostaDistribuzioneToolStripMenuItem";
-            impostaDistribuzioneToolStripMenuItem.Size = new Size(222, 22);
+            impostaDistribuzioneToolStripMenuItem.Size = new Size(266, 24);
             impostaDistribuzioneToolStripMenuItem.Text = "Imposta Distribuzione";
             // 
             // caricamentoArchivioASCIIToolStripMenuItem
             // 
             caricamentoArchivioASCIIToolStripMenuItem.Name = "caricamentoArchivioASCIIToolStripMenuItem";
-            caricamentoArchivioASCIIToolStripMenuItem.Size = new Size(222, 22);
+            caricamentoArchivioASCIIToolStripMenuItem.Size = new Size(266, 24);
             caricamentoArchivioASCIIToolStripMenuItem.Text = "Caricamento archivio ASCII";
             // 
             // azzeraVendutiDistribuzioneToolStripMenuItem
             // 
             azzeraVendutiDistribuzioneToolStripMenuItem.Name = "azzeraVendutiDistribuzioneToolStripMenuItem";
-            azzeraVendutiDistribuzioneToolStripMenuItem.Size = new Size(222, 22);
+            azzeraVendutiDistribuzioneToolStripMenuItem.Size = new Size(266, 24);
             azzeraVendutiDistribuzioneToolStripMenuItem.Text = "Azzera venduti distribuzione";
             // 
             // azzeraVendutiToolStripMenuItem
             // 
             azzeraVendutiToolStripMenuItem.Name = "azzeraVendutiToolStripMenuItem";
-            azzeraVendutiToolStripMenuItem.Size = new Size(222, 22);
+            azzeraVendutiToolStripMenuItem.Size = new Size(266, 24);
             azzeraVendutiToolStripMenuItem.Text = "Azzera venduti";
             // 
             // uscitaToolStripMenuItem
             // 
             uscitaToolStripMenuItem.Name = "uscitaToolStripMenuItem";
-            uscitaToolStripMenuItem.Size = new Size(51, 20);
+            uscitaToolStripMenuItem.Size = new Size(61, 24);
             uscitaToolStripMenuItem.Text = "Uscita";
             uscitaToolStripMenuItem.Click += uscitaToolStripMenuItem_Click;
             // 

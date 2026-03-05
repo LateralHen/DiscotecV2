@@ -250,5 +250,33 @@ namespace Discotec2.Forms
             RicercaSingolaForm frmRicercaSingola = new RicercaSingolaForm("Distribuzione");
             frmRicercaSingola.ShowDialog();
         }
+
+        private void perTitoloToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Creiamo la form passando "Marca" come etichetta e "Marca" come nome colonna DB
+            Forms.StampaForm f = new Forms.StampaForm("Titolo", "Titolo");
+            f.ShowDialog(); // ShowDialog la apre come finestra "sopra" le altre
+        }
+
+        private void marcaToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            // Creiamo la form passando "Marca" come etichetta e "Marca" come nome colonna DB
+            Forms.StampaForm f = new Forms.StampaForm("Marca", "Marca");
+            f.ShowDialog(); // ShowDialog la apre come finestra "sopra" le altre
+        }
+
+        private void autoreToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            // Creiamo la form passando "Marca" come etichetta e "Marca" come nome colonna DB
+            Forms.StampaForm f = new Forms.StampaForm("Autore", "Autore");
+            f.ShowDialog(); // ShowDialog la apre come finestra "sopra" le altre
+        }
+
+        private void esecutoreToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            // Creiamo la form passando "Marca" come etichetta e "Marca" come nome colonna DB
+            Forms.StampaForm f = new Forms.StampaForm("Esecutore", "Esecutore");
+            f.ShowDialog(); // ShowDialog la apre come finestra "sopra" le altre
+        }
     }
 }

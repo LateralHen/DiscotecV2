@@ -7,8 +7,12 @@ namespace Discotec2.Forms
 {
     public partial class Elenco1Form : Form
     {
-        // Un solo dizionario per comandarli tutti!
         private Articolo _articoloricercato;
+        private int rigaStampata = 0;
+        private int numeroPagina = 0;
+        private int totalePagine = 0;
+        // solitamente si usa "Pagina X" durante la stampa.
+
 
         // UN SOLO COSTRUTTORE
         public Elenco1Form(Articolo articoloCercato)
@@ -25,8 +29,30 @@ namespace Discotec2.Forms
         private void CaricaArticoliDinamico()
         {
             List<string> condizioni = new List<string>();
+            SqliteConnection cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;");
 
-            using (SqliteConnection cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;"))
+            try {
+                cn.Open();
+                using (SqliteCommand cmd = new SqliteCommand("SELECT Codice FROM Articoli LIMIT 1", cn))
+                {
+                    cmd.ExecuteScalar(); // Prova ad eseguire una query semplice per testare la connessione
+                }                 
+
+            }
+            catch (Exception ex)
+            {
+                // Questo ti dice il percorso ASSOLUTO che il programma sta usando
+                string path = System.IO.Path.GetFullPath(@"C:\Discotec\Discotec.db");
+                MessageBox.Show($"ERRORE DATABASE!\n\n" +
+                                $"Messaggio: {ex.Message}\n" +
+                                $"Percorso cercato: {path}",
+                                "Errore tecnico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+
+
+
+            using (cn)
             {
                 cn.Open(); // Apriamo la connessione
                 using (SqliteCommand cmd = new SqliteCommand())
@@ -158,15 +184,135 @@ namespace Discotec2.Forms
 
         private void nuovoToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // Passiamo stringa vuota e 'true' per abilitare la modifica (Nuovo Articolo)
             RecArticoloForm scheda = new RecArticoloForm("", true);
             scheda.ShowDialog();
+
+            // Al ritorno, rinfreschiamo la griglia per vedere il nuovo inserimento
+            CaricaArticoliDinamico();
         }
 
         private void modificaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            //TODO devo prendere il codice dell'articolo selezionato e passarlo alla scheda, così da aprire la scheda in modalità modifica
-            RecArticoloForm scheda = new RecArticoloForm("", true);
-            scheda.ShowDialog();
+            if (dgvArticoli.CurrentRow != null)
+            {
+                // Recuperiamo il codice dalla riga selezionata
+                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value.ToString();
+
+                // Passiamo il codice e 'true' per aprire direttamente in modalità modifica
+                RecArticoloForm scheda = new RecArticoloForm(codiceSelezionato, true);
+                scheda.ShowDialog();
+
+                // Al ritorno, rinfreschiamo la griglia per vedere le modifiche fatte
+                CaricaArticoliDinamico();
+            }
+            else
+            {
+                MessageBox.Show("Seleziona un articolo dalla lista per modificarlo.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+
+        private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            numeroPagina++;
+
+            Font fTitolo = new Font("Courier New", 12, FontStyle.Bold);
+            Font fIntest = new Font("Courier New", 8, FontStyle.Bold);
+            Font fCorpo = new Font("Courier New", 8, FontStyle.Regular);
+
+            float x = 40;
+            float y = 40;
+
+            // --- INTESTAZIONE E CONTEGGI ---
+            g.DrawString($"DISCOTEC - Elenco Articoli (Trovati: {dgvArticoli.Rows.Count - 1})", fTitolo, Brushes.Black, x, y);
+            g.DrawString($"Pagina: {numeroPagina}", fIntest, Brushes.Black, e.MarginBounds.Right - 80, y);
+            y += 40;
+
+            // Definiamo le larghezze delle colonne (Totale circa 1050 per Landscape)
+            float[] w = { 100, 100, 80, 150, 250, 200, 70 }; // Cod, Mar, Sig, Aut, Tit, Ese, Esist
+            string[] tit = { "CODICE", "MARCA", "SIGLA", "AUTORE", "TITOLO", "ESECUTORE", "ESIST." };
+
+            // Disegna Titoli Colonne
+            float currentX = x;
+            for (int i = 0; i < tit.Length; i++)
+            {
+                g.DrawString(tit[i], fIntest, Brushes.Black, currentX, y);
+                currentX += w[i];
+            }
+            y += 15;
+            g.DrawLine(Pens.Black, x, y, e.MarginBounds.Right, y);
+            y += 10;
+
+            // --- CICLO RIGHE ---
+            while (rigaStampata < dgvArticoli.Rows.Count)
+            {
+                var row = dgvArticoli.Rows[rigaStampata];
+                if (!row.IsNewRow)
+                {
+                    float rigaInizialeY = y;
+                    float maxAltezzaRiga = 0;
+
+                    // Dati reali dalla griglia (assicurati che gli indici corrispondano alla SELECT)
+                    string[] dati = {
+                row.Cells["Codice"].Value?.ToString() ?? "",
+                row.Cells["Marca"].Value?.ToString() ?? "",
+                row.Cells["Sigla"].Value?.ToString() ?? "",
+                row.Cells["Autore"].Value?.ToString() ?? "",
+                row.Cells["Titolo"].Value?.ToString() ?? "",
+                row.Cells["Esecutore"].Value?.ToString() ?? "",
+                row.Cells["Esistenza"].Value?.ToString() ?? ""
+            };
+
+                    currentX = x;
+                    for (int i = 0; i < dati.Length; i++)
+                    {
+                        // Rettangolo di disegno per la cella (permette il testo a capo)
+                        RectangleF rect = new RectangleF(currentX, y, w[i] - 5, 60);
+                        g.DrawString(dati[i], fCorpo, Brushes.Black, rect);
+
+                        // Calcoliamo quanto spazio ha preso il testo per decidere l'altezza della riga
+                        var size = g.MeasureString(dati[i], fCorpo, (int)w[i]);
+                        if (size.Height > maxAltezzaRiga) maxAltezzaRiga = size.Height;
+
+                        currentX += w[i];
+                    }
+
+                    y += maxAltezzaRiga + 5; // Spazio per la prossima riga
+                }
+
+                rigaStampata++;
+
+                // Controllo fine pagina
+                if (y > e.MarginBounds.Bottom - 20)
+                {
+                    e.HasMorePages = true;
+                    return;
+                }
+            }
+
+            // Fine stampa
+            e.HasMorePages = false;
+            rigaStampata = 0;
+            numeroPagina = 0;
+        }
+
+        private void stampaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            rigaStampata = 0;
+            // Imposta l'orientamento orizzontale
+            printDocument1.DefaultPageSettings.Landscape = true;
+
+            PrintPreviewDialog anteprima = new PrintPreviewDialog();
+            anteprima.Document = printDocument1;
+            anteprima.WindowState = FormWindowState.Maximized;
+            anteprima.ShowDialog();
+        }
+
+        private void DettaglioToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ApriDettaglioSelezionato();
         }
     }
 }
