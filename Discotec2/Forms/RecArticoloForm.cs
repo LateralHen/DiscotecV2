@@ -1,6 +1,7 @@
 ﻿using Microsoft.Data.Sqlite;
 using System;
 using System.Data;
+using System.Globalization;
 using System.Windows.Forms;
 
 namespace Discotec2.Forms
@@ -8,7 +9,7 @@ namespace Discotec2.Forms
     public partial class RecArticoloForm : Form
     {
         // Variabili
-
+        private const string ConnectionString = @"Data Source=C:\Discotec\Discotec.db;";
         private string _codiceArticolo;
         private bool _isEditable; // true = Scrittura (Nuovo/Modifica), false = Sola Lettura
 
@@ -53,11 +54,30 @@ namespace Discotec2.Forms
 
         private void RecArticoloForm_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.M)
+            // --- TASTO M PER MODIFICA ---
+            if (e.KeyCode == Keys.M && !_isEditable)
             {
-                // --- TASTO M PER MODIFICA ---
-                ConfermaButton.Visible = true;
+                // 1. Blocca la scrittura della "m" nel controllo
+                e.SuppressKeyPress = true;
+                e.Handled = true;
+
+                // 2. Attiva la modalità modifica
                 AttivaCampi();
+                ConfermaButton.Visible = true;
+            }
+            if (e.KeyCode == Keys.Escape)
+            {
+                if (_isEditable)
+                {
+                    // Se stavo modificando, magari chiedo conferma o semplicemente disattivo
+                    DisattivaCampi();
+                    ConfermaButton.Visible = false;
+                    CaricaDatiArticolo(); // Ricarico i dati originali per annullare le scritte
+                }
+                else
+                {
+                    this.Close(); // Se ero in sola lettura, chiudo il form
+                }
             }
         }
 
@@ -93,7 +113,7 @@ namespace Discotec2.Forms
         {
             try
             {
-                using (var cn = new SqliteConnection(@"Data Source=Discotec.db;"))
+                using (var cn = new SqliteConnection(ConnectionString))
                 {
                     cn.Open();
                     string sql = "SELECT * FROM Articoli WHERE Codice = @cod";
@@ -107,6 +127,10 @@ namespace Discotec2.Forms
                             {
                                 // Titolo in alto
                                 //TitoloForm.Text = "Dettagli Codice: " + _codiceArticolo;
+
+                                // Inserisci questo dentro CaricaDatiArticolo dopo dr.Read()
+                                var tipoColonna = dr.GetFieldType(dr.GetOrdinal("PrezzoVendita"));
+                                MessageBox.Show("Il tipo di dato nel DB è: " + tipoColonna.ToString());
 
                                 // --- IDENTIFICAZIONE ---
 
@@ -139,21 +163,23 @@ namespace Discotec2.Forms
 
                                 // --- PREZZI E FISCALITÀ ---
 
-                                // Formattazione N2 per i due decimali fissi
+                                // Gestione Prezzo Vendita
                                 if (dr["PrezzoVendita"] != DBNull.Value)
                                 {
-                                    double prezzoV = Convert.ToDouble(dr["PrezzoVendita"]);
-                                    txtPrezzoVendita.Text = prezzoV.ToString("N2");
+                                    // Leggo "19.70" e mostro "19,70"
+                                    txtPrezzoVendita.Text = dr["PrezzoVendita"].ToString().Replace(".", ",");
                                 }
 
+                                // Gestione Prezzo Listino (Uniformato al precedente)
                                 if (dr["PrezzoListino"] != DBNull.Value)
                                 {
-                                    double prezzoL = Convert.ToDouble(dr["PrezzoListino"]);
-                                    txtPrezzoListino.Text = prezzoL.ToString("N2");
+                                    // Leggo "15.00" e mostro "15,00"
+                                    txtPrezzoListino.Text = dr["PrezzoListino"].ToString().Replace(".", ",");
                                 }
 
                                 txtIVA.Text = dr["Iva"]?.ToString();
                             }
+                            
                         }
                     }
                 }
@@ -175,7 +201,7 @@ namespace Discotec2.Forms
             {
                 try
                 {
-                    using (var cn = new SqliteConnection(@"Data Source=Discotec.db;"))
+                    using (var cn = new SqliteConnection(ConnectionString))
                     {
                         cn.Open();
                         // Usiamo una query parametrizzata per la massima sicurezza
@@ -200,12 +226,27 @@ namespace Discotec2.Forms
                             cmd.Parameters.AddWithValue("@gen", txtGenere.Text);
                             cmd.Parameters.AddWithValue("@iva", txtIVA.Text);
 
-                            // Pulizia e conversione prezzi (rimuoviamo eventuali simboli o spazi)
-                            double.TryParse(txtPrezzoVendita.Text.Replace("€", "").Trim(), out double pV);
-                            double.TryParse(txtPrezzoListino.Text.Replace("€", "").Trim(), out double pL);
+                            //---------- PREZZI ----------
 
-                            cmd.Parameters.AddWithValue("@prezzoV", pV);
-                            cmd.Parameters.AddWithValue("@prezzoL", pL);
+                            // 1. Recupero il testo grezzo dai TextBox
+                            string pV_grezzo = txtPrezzoVendita.Text.Trim();
+                            string pL_grezzo = txtPrezzoListino.Text.Trim();
+
+                            // 2. Normalizzazione: trasformo la virgola in punto. 
+                            // Se c'è già il punto, rimane punto. Se c'è la virgola, diventa punto.
+                            pV_grezzo = pV_grezzo.Replace(",", ".");
+                            pL_grezzo = pL_grezzo.Replace(",", ".");
+
+                            // 3. Validazione opzionale: se l'utente ha lasciato vuoto o scritto testo a caso, salviamo "0.00"
+                            if (!double.TryParse(pV_grezzo, NumberStyles.Any, CultureInfo.InvariantCulture, out _))
+                                pV_grezzo = "0.00";
+                            if (!double.TryParse(pL_grezzo, NumberStyles.Any, CultureInfo.InvariantCulture, out _))
+                                pL_grezzo = "0.00";
+
+                            // 4. Invio al DB come STRINGA standardizzata
+                            cmd.Parameters.AddWithValue("@prezzoV", pV_grezzo);
+                            cmd.Parameters.AddWithValue("@prezzoL", pL_grezzo);
+
 
                             // Usiamo il codice originale per l'identificazione (senza i 13 zeri aggiunti)
                             cmd.Parameters.AddWithValue("@cod", _codiceArticolo);

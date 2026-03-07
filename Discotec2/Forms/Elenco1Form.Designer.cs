@@ -128,6 +128,7 @@
             dgvArticoli.Size = new Size(800, 422);
             dgvArticoli.TabIndex = 1;
             dgvArticoli.CellDoubleClick += dgvArticoli_CellDoubleClick;
+            dgvArticoli.CellFormatting += dgvArticoli_CellFormatting;
             dgvArticoli.KeyDown += dgvArticoli_KeyDown;
             // 
             // printDocument1

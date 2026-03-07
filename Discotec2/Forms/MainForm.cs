@@ -4,6 +4,7 @@ namespace Discotec2.Forms
 {
     public partial class MainForm : Form
     {
+        private const string ConnectionString = @"Data Source=C:\Discotec\Discotec.db;";
         public MainForm()
         {
             InitializeComponent();
@@ -114,7 +115,7 @@ namespace Discotec2.Forms
 
         private void CercaArticoloPerVendita(string codice)
         {
-            using (SqliteConnection cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;"))
+            using (SqliteConnection cn = new SqliteConnection(ConnectionString))
             {
                 cn.Open();
                 string sql = "SELECT Marca, Sigla, Esistenza FROM Articoli WHERE Codice LIKE @cod";
@@ -160,7 +161,7 @@ namespace Discotec2.Forms
                 return;
             }
 
-            using (SqliteConnection cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;"))
+            using (SqliteConnection cn = new SqliteConnection(ConnectionString))
             {
                 cn.Open();
                 // Sottraendo la qta, gestiamo tutto:

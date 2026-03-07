@@ -567,6 +567,7 @@
             Controls.Add(ConfermaButton);
             Controls.Add(AnnullaButton);
             Controls.Add(TitoloForm);
+            KeyPreview = true;
             Name = "RecArticoloForm";
             Text = "RecArticoloForm";
             WindowState = FormWindowState.Maximized;

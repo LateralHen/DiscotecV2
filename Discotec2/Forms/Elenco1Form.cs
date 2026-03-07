@@ -1,12 +1,15 @@
-﻿using System;
+﻿using Microsoft.Data.Sqlite;
+using System;
 using System.Data;
-using Microsoft.Data.Sqlite;
+using System.Globalization;
+using System.Security.AccessControl;
 using System.Windows.Forms;
 
 namespace Discotec2.Forms
 {
     public partial class Elenco1Form : Form
     {
+        private const string ConnectionString = @"Data Source=C:\Discotec\Discotec.db;";
         private Articolo _articoloricercato;
         private int rigaStampata = 0;
         private int numeroPagina = 0;
@@ -29,20 +32,21 @@ namespace Discotec2.Forms
         private void CaricaArticoliDinamico()
         {
             List<string> condizioni = new List<string>();
-            SqliteConnection cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;");
+            SqliteConnection cn = new SqliteConnection(ConnectionString);
 
-            try {
+            try
+            {
                 cn.Open();
                 using (SqliteCommand cmd = new SqliteCommand("SELECT Codice FROM Articoli LIMIT 1", cn))
                 {
                     cmd.ExecuteScalar(); // Prova ad eseguire una query semplice per testare la connessione
-                }                 
+                }
 
             }
             catch (Exception ex)
             {
                 // Questo ti dice il percorso ASSOLUTO che il programma sta usando
-                string path = System.IO.Path.GetFullPath(@"C:\Discotec\Discotec.db");
+                string path = System.IO.Path.GetFullPath(ConnectionString);
                 MessageBox.Show($"ERRORE DATABASE!\n\n" +
                                 $"Messaggio: {ex.Message}\n" +
                                 $"Percorso cercato: {path}",
@@ -179,6 +183,10 @@ namespace Discotec2.Forms
 
                 ApriDettaglioSelezionato();
             }
+            if (e.KeyCode == Keys.M)
+            {
+                ModificaArticoloSelezionato();
+            }
 
         }
 
@@ -194,22 +202,7 @@ namespace Discotec2.Forms
 
         private void modificaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (dgvArticoli.CurrentRow != null)
-            {
-                // Recuperiamo il codice dalla riga selezionata
-                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value.ToString();
-
-                // Passiamo il codice e 'true' per aprire direttamente in modalità modifica
-                RecArticoloForm scheda = new RecArticoloForm(codiceSelezionato, true);
-                scheda.ShowDialog();
-
-                // Al ritorno, rinfreschiamo la griglia per vedere le modifiche fatte
-                CaricaArticoliDinamico();
-            }
-            else
-            {
-                MessageBox.Show("Seleziona un articolo dalla lista per modificarlo.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            ModificaArticoloSelezionato();
         }
 
 
@@ -313,6 +306,57 @@ namespace Discotec2.Forms
         private void DettaglioToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ApriDettaglioSelezionato();
+        }
+
+        private void ModificaArticoloSelezionato()
+        {
+            if (dgvArticoli.CurrentRow != null)
+            {
+                // Recuperiamo il codice dalla riga selezionata
+                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value.ToString();
+
+                // Passiamo il codice e 'true' per aprire direttamente in modalità modifica
+                RecArticoloForm scheda = new RecArticoloForm(codiceSelezionato, true);
+                scheda.ShowDialog();
+
+                // Al ritorno, rinfreschiamo la griglia per vedere le modifiche fatte
+                CaricaArticoliDinamico();
+            }
+            else
+            {
+                MessageBox.Show("Seleziona un articolo dalla lista per modificarlo.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void dgvArticoli_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            // Sostituisci "Codice" con l'indice esatto della tua colonna (probabilmente lo 0)
+            if (dgvArticoli.Columns[e.ColumnIndex].Name == "Codice" && e.Value != null)
+            {
+                string valoreGrezzo = e.Value.ToString();
+
+                // 1. Togliamo il ".0" se presente (causato dal tipo REAL nel DB)
+                string pulito = valoreGrezzo.Split('.')[0];
+
+                // 2. Formattiamo a 13 cifre aggiungendo gli zeri a sinistra
+                // Questo trasforma "2894..." in "002894..."
+                e.Value = pulito.PadLeft(13, '0');
+
+            }
+            if (dgvArticoli.Columns[e.ColumnIndex].Name == "PrezzoVendita" && e.Value != null)
+            {
+                // Convertiamo il valore del DB (punto) in un numero e lo mostriamo in formato locale (virgola)
+                if (double.TryParse(e.Value.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out double prezzo))
+                {
+                    e.Value = prezzo.ToString("N2"); // Risultato: 1.188,00
+                    e.FormattingApplied = true;
+                }
+
+            }
+
+
+            // Diciamo al grid che abbiamo gestito noi la formattazione
+            e.FormattingApplied = true;
         }
     }
 }

@@ -8,6 +8,7 @@ namespace Discotec2.Forms
 {
     public partial class StampaForm : Form
     {
+        private const string ConnectionString = @"Data Source=C:\Discotec\Discotec.db;";
         // Queste variabili mantengono lo stato tra una pagina e l'altra
         private string _colonnaDB;      // Salva il nome della colonna SQL (es. "Marca")
         private DataTable _dtDati;      // Contiene tutti i risultati estratti dal DB
@@ -26,7 +27,7 @@ namespace Discotec2.Forms
         private void ConfermaStampaButton_Click(object sender, EventArgs e)
         {
             _dtDati = new DataTable(); // Svuota i vecchi dati se presenti
-            using (var cn = new SqliteConnection(@"Data Source=C:\Discotec\Discotec.db;"))
+            using (var cn = new SqliteConnection(ConnectionString))
             {
                 cn.Open();
                 // Usiamo la stringa interpolata $ per inserire il nome della colonna in modo dinamico
