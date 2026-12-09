@@ -172,6 +172,7 @@
             elencoToolStripMenuItem.Name = "elencoToolStripMenuItem";
             elencoToolStripMenuItem.Size = new Size(129, 24);
             elencoToolStripMenuItem.Text = "Elenco";
+            elencoToolStripMenuItem.Click += elencoToolStripMenuItem_Click;
             // 
             // stampaToolStripMenuItem1
             // 

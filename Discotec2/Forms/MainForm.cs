@@ -5,9 +5,48 @@ namespace Discotec2.Forms
     public partial class MainForm : Form
     {
         private const string ConnectionString = @"Data Source=C:\Discotec\Discotec.db;";
+
+        // Codice (valore esatto del DB) dell'articolo trovato nel pannello Vendita; null = nessuno
+        private object? _codiceVendita;
+
         public MainForm()
         {
             InitializeComponent();
+
+            // Spazio nel campo Quantità = conferma vendita
+            QuantitaVenditaBox.KeyDown += QuantitaVenditaBox_KeyDown;
+            // Se si cambia il codice a mano, bisogna ripetere la ricerca con Invio
+            CodiceVenditaBox.TextChanged += (s, e) => _codiceVendita = null;
+
+            AggiungiVociImportazione();
+        }
+
+        // -------------------- SERVIZIO - IMPORTAZIONE DA ARCHIVI ESTERNI -------------------
+
+        /// <summary>
+        /// Aggiunge in fondo al menu Servizio la voce "Importa da database esterno..." e collega
+        /// la voce già esistente "Caricamento archivio ASCII" all'importazione da file di testo.
+        /// Il menu principale resta invariato.
+        /// </summary>
+        private void AggiungiVociImportazione()
+        {
+            var importa = new ToolStripMenuItem("Importa da database esterno (Access, Excel, CSV, SQLite)...")
+            {
+                Name = "importaDatabaseEsternoToolStripMenuItem",
+                ShortcutKeys = Keys.Control | Keys.I
+            };
+            importa.Click += (s, e) => ApriImportazione(null);
+
+            servizioToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
+            servizioToolStripMenuItem.DropDownItems.Add(importa);
+
+            caricamentoArchivioASCIIToolStripMenuItem.Click += (s, e) => ApriImportazione(Data.Importazione.TipoSorgente.Csv);
+        }
+
+        private void ApriImportazione(Data.Importazione.TipoSorgente? tipo)
+        {
+            using var frm = new ImportazioneForm(tipo);
+            frm.ShowDialog(this);
         }
 
         private void uscitaToolStripMenuItem_Click(object? sender, EventArgs e)
@@ -17,8 +56,9 @@ namespace Discotec2.Forms
 
         private void elencoToolStripMenuItem_Click(object? sender, EventArgs e)
         {
-            // Fornitori -> Elenco  (tu hai già Elenco2Form)
-
+            // Fornitori -> Elenco: apre l'elenco dei fornitori (tabella Fornitori)
+            FornitoriElencoForm frmFornitori = new FornitoriElencoForm();
+            frmFornitori.Show();
         }
 
         private void globaleToolStripMenuItem_Click(object sender, EventArgs e)
@@ -118,14 +158,20 @@ namespace Discotec2.Forms
             using (SqliteConnection cn = new SqliteConnection(ConnectionString))
             {
                 cn.Open();
-                string sql = "SELECT Marca, Sigla, Esistenza FROM Articoli WHERE Codice LIKE @cod";
+                // Se il codice esiste identico vince lui, altrimenti il primo che inizia così
+                string sql = @"SELECT Codice, Marca, Sigla, Esistenza FROM Articoli
+                               WHERE Codice = @esatto OR Codice LIKE @cod
+                               ORDER BY (Codice = @esatto) DESC, Codice LIMIT 1";
                 using (SqliteCommand cmd = new SqliteCommand(sql, cn))
                 {
+                    cmd.Parameters.AddWithValue("@esatto", codice);
                     cmd.Parameters.AddWithValue("@cod", codice + "%");
                     using (SqliteDataReader dr = cmd.ExecuteReader())
                     {
                         if (dr.Read())
                         {
+                            // Memorizziamo il codice esatto: la vendita aggiornerà solo questo articolo
+                            _codiceVendita = dr["Codice"];
                             MarcaVenditaBox.Text = dr["Marca"].ToString();
                             SiglaVenditaBox.Text = dr["Sigla"].ToString();
                             // FEATURE 1: Carica l'esistenza attuale nel campo apposito
@@ -135,7 +181,17 @@ namespace Discotec2.Forms
                             QuantitaVenditaBox.Text = "1";
                             ConfermaVenditaButton.Focus();
                         }
-                        else { /* Gestione errore codice non trovato */ }
+                        else
+                        {
+                            // Codice non trovato: non devono restare i dati dell'articolo precedente
+                            _codiceVendita = null;
+                            MarcaVenditaBox.Clear();
+                            SiglaVenditaBox.Clear();
+                            EsistenzaVenditaBox.Clear();
+                            MessageBox.Show("Codice non trovato in archivio.", "Vendita", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            CodiceVenditaBox.SelectAll();
+                            CodiceVenditaBox.Focus();
+                        }
                     }
                 }
             }
@@ -143,7 +199,13 @@ namespace Discotec2.Forms
 
         private void ConfermaVenditaButton_Click(object sender, EventArgs e)
         {
-            string codice = CodiceVenditaBox.Text.Trim();
+            // Si può confermare solo un articolo effettivamente trovato con la ricerca
+            if (_codiceVendita == null)
+            {
+                MessageBox.Show("Leggi o scrivi un codice valido e premi Invio prima di confermare.", "Vendita", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                CodiceVenditaBox.Focus();
+                return;
+            }
 
             // Controlliamo che i campi siano numeri validi
             if (!int.TryParse(QuantitaVenditaBox.Text, out int qtaOperazione) ||
@@ -167,12 +229,13 @@ namespace Discotec2.Forms
                 // Sottraendo la qta, gestiamo tutto:
                 // Vendita: Esistenza (5) - Qta (1) = 4
                 // Entrata: Esistenza (5) - Qta (-1) = 6
-                string sql = "UPDATE Articoli SET Esistenza = Esistenza - @qta WHERE Codice LIKE @cod";
+                // Codice esatto: aggiorna un solo articolo, mai tutti quelli con lo stesso prefisso
+                string sql = "UPDATE Articoli SET Esistenza = Esistenza - @qta WHERE Codice = @cod";
 
                 using (SqliteCommand cmd = new SqliteCommand(sql, cn))
                 {
                     cmd.Parameters.AddWithValue("@qta", qtaOperazione);
-                    cmd.Parameters.AddWithValue("@cod", codice + "%");
+                    cmd.Parameters.AddWithValue("@cod", _codiceVendita);
 
                     cmd.ExecuteNonQuery();
                     //MessageBox.Show(qtaOperazione > 0 ? "Vendita registrata!" : "Entrata registrata!");
@@ -184,6 +247,7 @@ namespace Discotec2.Forms
 
         private void PulisciPanelVendita()
         {
+            _codiceVendita = null;
             CodiceVenditaBox.Clear();
             MarcaVenditaBox.Clear();
             SiglaVenditaBox.Clear();
@@ -191,12 +255,12 @@ namespace Discotec2.Forms
             CodiceVenditaBox.Focus();
         }
 
-        private void QuantitaVenditaBox_KeyDown(object sender, KeyEventArgs e)
+        private void QuantitaVenditaBox_KeyDown(object? sender, KeyEventArgs e)
         {
             // Controlla se il tasto premuto è "Spazio" (Space) per confermare la vendita senza dover premere il bottone
             if (e.KeyCode == Keys.Space)
             {
-                //e.SuppressKeyPress = true; // Evita lo spazio nel testo o il 'beep'
+                e.SuppressKeyPress = true; // Evita lo spazio nel testo o il 'beep'
                 ConfermaVenditaButton_Click(this, EventArgs.Empty);
             }
         }

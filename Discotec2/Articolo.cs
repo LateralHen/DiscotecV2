@@ -5,14 +5,14 @@ namespace Discotec2
     public class Articolo
     {
         // Elenchiamo tutte le proprietà che possiamo usare per cercare
-        public string Codice { get; set; }
-        public string Marca { get; set; }
-        public string Sigla { get; set; }
-        public string Autore { get; set; }
-        public string Esecutore { get; set; }
-        public string Titolo { get; set; }
-        public string Genere { get; set; }
-        public string Distribuzione { get; set; }
+        public string Codice { get; set; } = string.Empty;
+        public string Marca { get; set; } = string.Empty;
+        public string Sigla { get; set; } = string.Empty;
+        public string Autore { get; set; } = string.Empty;
+        public string Esecutore { get; set; } = string.Empty;
+        public string Titolo { get; set; } = string.Empty;
+        public string Genere { get; set; } = string.Empty;
+        public string Distribuzione { get; set; } = string.Empty;
 
         // Metodo comodissimo per sapere se l'utente non ha scritto niente da nessuna parte
         public bool IsVuoto()

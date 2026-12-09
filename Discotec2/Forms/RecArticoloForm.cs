@@ -67,7 +67,7 @@ namespace Discotec2.Forms
             }
             if (e.KeyCode == Keys.Escape)
             {
-                if (_isEditable)
+                if (_isEditable && !IsNuovoArticolo)
                 {
                     // Se stavo modificando, magari chiedo conferma o semplicemente disattivo
                     DisattivaCampi();
@@ -76,7 +76,7 @@ namespace Discotec2.Forms
                 }
                 else
                 {
-                    this.Close(); // Se ero in sola lettura, chiudo il form
+                    this.Close(); // Sola lettura o nuovo articolo: chiudo il form
                 }
             }
         }
@@ -94,7 +94,31 @@ namespace Discotec2.Forms
                     txt.ReadOnly = false;
                 }
             }
+            // Il codice si scrive solo per un articolo nuovo: in modifica identifica il record
+            txtCodiceBarre.ReadOnly = !IsNuovoArticolo;
         }
+
+        // Legge un numero intero da un campo: vuoto = 0, accetta anche "5,0" / "5.0"
+        private static bool LeggiIntero(TextBox box, string nomeCampo, out int valore)
+        {
+            valore = 0;
+            string testo = box.Text.Trim().Replace(",", ".");
+            if (string.IsNullOrEmpty(testo)) return true;
+
+            if (double.TryParse(testo, NumberStyles.Float, CultureInfo.InvariantCulture, out double numero)
+                && numero == Math.Floor(numero) && numero >= int.MinValue && numero <= int.MaxValue)
+            {
+                valore = (int)numero;
+                return true;
+            }
+
+            MessageBox.Show($"Il campo {nomeCampo} deve contenere un numero intero.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            box.Focus();
+            return false;
+        }
+
+        // Senza codice di partenza la scheda è stata aperta con "Nuovo"
+        private bool IsNuovoArticolo => string.IsNullOrEmpty(_codiceArticolo);
 
         private void DisattivaCampi()
         {
@@ -128,14 +152,10 @@ namespace Discotec2.Forms
                                 // Titolo in alto
                                 //TitoloForm.Text = "Dettagli Codice: " + _codiceArticolo;
 
-                                // Inserisci questo dentro CaricaDatiArticolo dopo dr.Read()
-                                var tipoColonna = dr.GetFieldType(dr.GetOrdinal("PrezzoVendita"));
-                                MessageBox.Show("Il tipo di dato nel DB è: " + tipoColonna.ToString());
-
                                 // --- IDENTIFICAZIONE ---
 
                                 // Prendiamo il codice, togliamo eventuali decimali (.0) e portiamolo a 13 cifre
-                                string codicePuro = dr["Codice"].ToString().Split('.')[0]; // Toglie il .0 se presente
+                                string codicePuro = (dr["Codice"].ToString() ?? "").Split('.')[0]; // Toglie il .0 se presente
                                 txtCodiceBarre.Text = codicePuro.PadLeft(13, '0'); // Aggiunge zeri fino a 13 caratteri
                                 MarcaBox.Text = dr["Marca"]?.ToString();
                                 SiglaBox.Text = dr["Sigla"]?.ToString();
@@ -167,14 +187,14 @@ namespace Discotec2.Forms
                                 if (dr["PrezzoVendita"] != DBNull.Value)
                                 {
                                     // Leggo "19.70" e mostro "19,70"
-                                    txtPrezzoVendita.Text = dr["PrezzoVendita"].ToString().Replace(".", ",");
+                                    txtPrezzoVendita.Text = (dr["PrezzoVendita"].ToString() ?? "").Replace(".", ",");
                                 }
 
                                 // Gestione Prezzo Listino (Uniformato al precedente)
                                 if (dr["PrezzoListino"] != DBNull.Value)
                                 {
                                     // Leggo "15.00" e mostro "15,00"
-                                    txtPrezzoListino.Text = dr["PrezzoListino"].ToString().Replace(".", ",");
+                                    txtPrezzoListino.Text = (dr["PrezzoListino"].ToString() ?? "").Replace(".", ",");
                                 }
 
                                 txtIVA.Text = dr["Iva"]?.ToString();
@@ -199,22 +219,87 @@ namespace Discotec2.Forms
         {
             if (_isEditable)
             {
+                // --- VALIDAZIONE DEI CAMPI NUMERICI ---
+                if (!LeggiIntero(txtEsistenza, "Esistenza", out int esistenza) ||
+                    !LeggiIntero(txtScorta, "Scorta", out int scorta) ||
+                    !LeggiIntero(txtQuantitaSupporti, "Quantità", out int quantita))
+                {
+                    return;
+                }
+
+                bool nuovo = IsNuovoArticolo;
+                object codiceDb;
+
+                if (nuovo)
+                {
+                    string codiceScritto = txtCodiceBarre.Text.Trim();
+                    if (string.IsNullOrEmpty(codiceScritto))
+                    {
+                        MessageBox.Show("Inserisci il codice dell'articolo.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        txtCodiceBarre.Focus();
+                        return;
+                    }
+                    // I codici a barre numerici si salvano come numero (senza gli zeri iniziali),
+                    // come quelli già presenti in archivio
+                    codiceDb = long.TryParse(codiceScritto, NumberStyles.None, CultureInfo.InvariantCulture, out long codiceNum)
+                        ? codiceNum
+                        : codiceScritto;
+                }
+                else
+                {
+                    // Usiamo il codice originale per l'identificazione (senza i 13 zeri aggiunti)
+                    codiceDb = _codiceArticolo;
+                }
+
                 try
                 {
                     using (var cn = new SqliteConnection(ConnectionString))
                     {
                         cn.Open();
+
+                        if (nuovo)
+                        {
+                            using (var check = new SqliteCommand("SELECT COUNT(*) FROM Articoli WHERE Codice = @cod", cn))
+                            {
+                                check.Parameters.AddWithValue("@cod", codiceDb);
+                                if (Convert.ToInt64(check.ExecuteScalar()) > 0)
+                                {
+                                    MessageBox.Show("Esiste già un articolo con questo codice.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                    txtCodiceBarre.Focus();
+                                    return;
+                                }
+                            }
+                        }
+
                         // Usiamo una query parametrizzata per la massima sicurezza
-                        string sql = @"UPDATE Articoli SET 
-                                Marca = @marca, Sigla = @sigla, Autore = @autore, 
-                                Esecutore = @esecutore, Titolo = @titolo, 
-                                Distribuzione = @dist, Collocazione = @coll, 
-                                Genere = @gen, Iva = @iva, 
-                                PrezzoVendita = @prezzoV, PrezzoListino = @prezzoL
+                        string sql = nuovo
+                            ? @"INSERT INTO Articoli
+                                (Codice, Marca, Sigla, Autore, Esecutore, Titolo, Distribuzione, Collocazione,
+                                 Genere, Iva, PrezzoVendita, PrezzoListino,
+                                 Tipo, ""Quantità"", DataFC, DataUscita, Esistenza, Scorta, Cliente)
+                               VALUES
+                                (@cod, @marca, @sigla, @autore, @esecutore, @titolo, @dist, @coll,
+                                 @gen, @iva, @prezzoV, @prezzoL,
+                                 @tipo, @qta, @dataFC, @dataUscita, @esist, @scorta, @cliente)"
+                            : @"UPDATE Articoli SET
+                                Marca = @marca, Sigla = @sigla, Autore = @autore,
+                                Esecutore = @esecutore, Titolo = @titolo,
+                                Distribuzione = @dist, Collocazione = @coll,
+                                Genere = @gen, Iva = @iva,
+                                PrezzoVendita = @prezzoV, PrezzoListino = @prezzoL,
+                                Tipo = @tipo, ""Quantità"" = @qta, DataFC = @dataFC, DataUscita = @dataUscita,
+                                Esistenza = @esist, Scorta = @scorta, Cliente = @cliente
                                WHERE Codice = @cod";
 
                         using (var cmd = new SqliteCommand(sql, cn))
                         {
+                            cmd.Parameters.AddWithValue("@tipo", txtTipo.Text);
+                            cmd.Parameters.AddWithValue("@qta", quantita);
+                            cmd.Parameters.AddWithValue("@dataFC", txtDataDisco.Text);
+                            cmd.Parameters.AddWithValue("@dataUscita", txtDataUscita.Text);
+                            cmd.Parameters.AddWithValue("@esist", esistenza);
+                            cmd.Parameters.AddWithValue("@scorta", scorta);
+                            cmd.Parameters.AddWithValue("@cliente", txtCliente.Text);
                             // Mappatura parametri dai TextBox
                             cmd.Parameters.AddWithValue("@marca", MarcaBox.Text);
                             cmd.Parameters.AddWithValue("@sigla", SiglaBox.Text);
@@ -248,16 +333,28 @@ namespace Discotec2.Forms
                             cmd.Parameters.AddWithValue("@prezzoL", pL_grezzo);
 
 
-                            // Usiamo il codice originale per l'identificazione (senza i 13 zeri aggiunti)
-                            cmd.Parameters.AddWithValue("@cod", _codiceArticolo);
+                            cmd.Parameters.AddWithValue("@cod", codiceDb);
 
-                            cmd.ExecuteNonQuery();
+                            int righe = cmd.ExecuteNonQuery();
+                            if (righe == 0)
+                            {
+                                MessageBox.Show("Nessun articolo è stato salvato: codice non trovato nel database.", "Attenzione", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                return;
+                            }
                         }
+                    }
+
+                    if (nuovo)
+                    {
+                        // Da qui in poi la scheda lavora sull'articolo appena creato
+                        _codiceArticolo = Convert.ToString(codiceDb, CultureInfo.InvariantCulture) ?? "";
+                        TitoloForm.Text = "Dettaglio Articolo";
                     }
 
                     DisattivaCampi();
                     ConfermaButton.Visible = false;
-                    MessageBox.Show("Modifiche salvate correttamente nel database!", "Salvataggio", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(nuovo ? "Nuovo articolo salvato nel database!" : "Modifiche salvate correttamente nel database!",
+                        "Salvataggio", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {

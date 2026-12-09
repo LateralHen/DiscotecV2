@@ -8,6 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Configurations>Debug;Release;lancio</Configurations>
     <Platforms>AnyCPU;x86;x64</Platforms>
+    <!-- 32 bit: così i vecchi .mdb di Access si leggono con il driver Jet 4.0 già incluso in Windows,
+         senza installare nulla (il driver ACE a 64 bit non è più scaricabile da Microsoft). -->
+    <PlatformTarget>x86</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,7 +27,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="System.Data.OleDb" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>

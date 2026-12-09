@@ -2,7 +2,6 @@
 using System;
 using System.Data;
 using System.Globalization;
-using System.Security.AccessControl;
 using System.Windows.Forms;
 
 namespace Discotec2.Forms
@@ -13,15 +12,46 @@ namespace Discotec2.Forms
         private Articolo _articoloricercato;
         private int rigaStampata = 0;
         private int numeroPagina = 0;
-        private int totalePagine = 0;
-        // solitamente si usa "Pagina X" durante la stampa.
 
+        // Paginazione dell'elenco (Successivi / Precedenti)
+        private const int RighePerPagina = 200;
+        private int _offset = 0;          // Quante righe saltare dall'inizio
+        private bool _ciSonoAltri = false; // true se dopo questa pagina ci sono altri articoli
 
         // UN SOLO COSTRUTTORE
         public Elenco1Form(Articolo articoloCercato)
         {
             InitializeComponent();
             _articoloricercato = articoloCercato;
+
+            // Così ESC arriva alla form anche quando il focus è sulla griglia
+            KeyPreview = true;
+
+            successiviToolStripMenuItem.Click += successiviToolStripMenuItem_Click;
+            precedentiToolStripMenuItem.Click += precedentiToolStripMenuItem_Click;
+        }
+
+        private void successiviToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (!_ciSonoAltri) return;
+            _offset += RighePerPagina;
+            CaricaArticoliDinamico();
+        }
+
+        private void precedentiToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (_offset == 0) return;
+            _offset = Math.Max(0, _offset - RighePerPagina);
+            CaricaArticoliDinamico();
+        }
+
+        private void AggiornaPaginazione(int righeMostrate)
+        {
+            successiviToolStripMenuItem.Enabled = _ciSonoAltri;
+            precedentiToolStripMenuItem.Enabled = _offset > 0;
+
+            int da = righeMostrate == 0 ? 0 : _offset + 1;
+            Text = $"Elenco articoli ({da}-{_offset + righeMostrate})";
         }
 
         private void Elenco1Form_Load(object sender, EventArgs e)
@@ -32,7 +62,7 @@ namespace Discotec2.Forms
         private void CaricaArticoliDinamico()
         {
             List<string> condizioni = new List<string>();
-            SqliteConnection cn = new SqliteConnection(ConnectionString);
+            using SqliteConnection cn = new SqliteConnection(ConnectionString);
 
             try
             {
@@ -41,24 +71,19 @@ namespace Discotec2.Forms
                 {
                     cmd.ExecuteScalar(); // Prova ad eseguire una query semplice per testare la connessione
                 }
-
             }
             catch (Exception ex)
             {
-                // Questo ti dice il percorso ASSOLUTO che il programma sta usando
-                string path = System.IO.Path.GetFullPath(ConnectionString);
+                // Mostriamo il file del database che il programma sta cercando, poi usciamo
+                string path = new SqliteConnectionStringBuilder(ConnectionString).DataSource;
                 MessageBox.Show($"ERRORE DATABASE!\n\n" +
                                 $"Messaggio: {ex.Message}\n" +
-                                $"Percorso cercato: {path}",
+                                $"Database cercato: {path}",
                                 "Errore tecnico", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
-
-
-
-            using (cn)
             {
-                cn.Open(); // Apriamo la connessione
                 using (SqliteCommand cmd = new SqliteCommand())
                 {
                     cmd.Connection = cn;
@@ -73,6 +98,11 @@ namespace Discotec2.Forms
                     {
                         condizioni.Add("Marca LIKE @Marca");
                         cmd.Parameters.AddWithValue("@Marca", "%" + _articoloricercato.Marca + "%");
+                    }
+                    if (!string.IsNullOrWhiteSpace(_articoloricercato.Sigla))
+                    {
+                        condizioni.Add("Sigla LIKE @Sigla");
+                        cmd.Parameters.AddWithValue("@Sigla", "%" + _articoloricercato.Sigla + "%");
                     }
                     if (!string.IsNullOrWhiteSpace(_articoloricercato.Autore))
                     {
@@ -103,7 +133,12 @@ namespace Discotec2.Forms
                     string sqlWhere = condizioni.Count > 0 ? " WHERE " + string.Join(" AND ", condizioni) : "";
 
                     // --- CORREZIONE SQLITE: Usiamo LIMIT invece di TOP ---
-                    string sql = "SELECT Codice, Marca, Sigla, Esistenza, PrezzoVendita FROM Articoli" + sqlWhere + " ORDER BY Codice LIMIT 200";
+                    // Autore, Titolo ed Esecutore servono alla stampa: vengono caricati ma nascosti in griglia.
+                    // Chiediamo una riga in più del necessario per sapere se esiste una pagina successiva.
+                    string sql = "SELECT Codice, Marca, Sigla, Esistenza, PrezzoVendita, Autore, Titolo, Esecutore FROM Articoli"
+                                 + sqlWhere + " ORDER BY Codice LIMIT @Limite OFFSET @Offset";
+                    cmd.Parameters.AddWithValue("@Limite", RighePerPagina + 1);
+                    cmd.Parameters.AddWithValue("@Offset", _offset);
                     cmd.CommandText = sql;
 
                     try
@@ -114,9 +149,19 @@ namespace Discotec2.Forms
                             DataTable dt = new DataTable();
                             dt.Load(reader); // Questo carica i dati senza bisogno del DataAdapter
 
-                            dgvArticoli.DataSource = dt;
+                            // Se è arrivata la riga in più, c'è una pagina successiva: la togliamo dalla vista
+                            _ciSonoAltri = dt.Rows.Count > RighePerPagina;
+                            if (_ciSonoAltri) dt.Rows.RemoveAt(dt.Rows.Count - 1);
 
-                            if (dt.Rows.Count == 0)
+                            dgvArticoli.DataSource = dt;
+                            foreach (string colonna in new[] { "Autore", "Titolo", "Esecutore" })
+                            {
+                                if (dgvArticoli.Columns.Contains(colonna))
+                                    dgvArticoli.Columns[colonna]!.Visible = false;
+                            }
+                            AggiornaPaginazione(dt.Rows.Count);
+
+                            if (dt.Rows.Count == 0 && _offset == 0)
                                 MessageBox.Show("Nessun articolo trovato.", "Ricerca Vuota", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                     }
@@ -153,7 +198,7 @@ namespace Discotec2.Forms
             if (dgvArticoli.CurrentRow != null)
             {
                 // 1. Recuperiamo il codice dell'articolo selezionato
-                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value.ToString();
+                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value?.ToString() ?? "";
 
                 if (string.IsNullOrEmpty(codiceSelezionato))
                 {
@@ -208,7 +253,8 @@ namespace Discotec2.Forms
 
         private void printDocument1_PrintPage(object sender, System.Drawing.Printing.PrintPageEventArgs e)
         {
-            Graphics g = e.Graphics;
+            Graphics? g = e.Graphics;
+            if (g == null) return;
             numeroPagina++;
 
             Font fTitolo = new Font("Courier New", 12, FontStyle.Bold);
@@ -219,7 +265,7 @@ namespace Discotec2.Forms
             float y = 40;
 
             // --- INTESTAZIONE E CONTEGGI ---
-            g.DrawString($"DISCOTEC - Elenco Articoli (Trovati: {dgvArticoli.Rows.Count - 1})", fTitolo, Brushes.Black, x, y);
+            g.DrawString($"DISCOTEC - Elenco Articoli (Trovati: {dgvArticoli.Rows.Count})", fTitolo, Brushes.Black, x, y);
             g.DrawString($"Pagina: {numeroPagina}", fIntest, Brushes.Black, e.MarginBounds.Right - 80, y);
             y += 40;
 
@@ -313,7 +359,12 @@ namespace Discotec2.Forms
             if (dgvArticoli.CurrentRow != null)
             {
                 // Recuperiamo il codice dalla riga selezionata
-                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value.ToString();
+                string codiceSelezionato = dgvArticoli.CurrentRow.Cells["Codice"].Value?.ToString() ?? "";
+                if (string.IsNullOrEmpty(codiceSelezionato))
+                {
+                    MessageBox.Show("Codice articolo non valido.", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
                 // Passiamo il codice e 'true' per aprire direttamente in modalità modifica
                 RecArticoloForm scheda = new RecArticoloForm(codiceSelezionato, true);
@@ -331,9 +382,9 @@ namespace Discotec2.Forms
         private void dgvArticoli_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             // Sostituisci "Codice" con l'indice esatto della tua colonna (probabilmente lo 0)
-            if (dgvArticoli.Columns[e.ColumnIndex].Name == "Codice" && e.Value != null)
+            if (dgvArticoli.Columns[e.ColumnIndex].Name == "Codice" && e.Value != null && e.Value is not DBNull)
             {
-                string valoreGrezzo = e.Value.ToString();
+                string valoreGrezzo = e.Value.ToString() ?? "";
 
                 // 1. Togliamo il ".0" se presente (causato dal tipo REAL nel DB)
                 string pulito = valoreGrezzo.Split('.')[0];
@@ -341,6 +392,7 @@ namespace Discotec2.Forms
                 // 2. Formattiamo a 13 cifre aggiungendo gli zeri a sinistra
                 // Questo trasforma "2894..." in "002894..."
                 e.Value = pulito.PadLeft(13, '0');
+                e.FormattingApplied = true;
 
             }
             if (dgvArticoli.Columns[e.ColumnIndex].Name == "PrezzoVendita" && e.Value != null)
@@ -355,8 +407,9 @@ namespace Discotec2.Forms
             }
 
 
-            // Diciamo al grid che abbiamo gestito noi la formattazione
-            e.FormattingApplied = true;
+            // FormattingApplied va messo a true SOLO dove abbiamo trasformato il valore in testo:
+            // per le altre celle (es. Esistenza numerica o valori vuoti) ci pensa la griglia,
+            // altrimenti compare l'errore "Il valore formattato della cella ha un tipo non corretto".
         }
     }
 }

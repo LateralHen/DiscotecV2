@@ -19,13 +19,13 @@ namespace Discotec2.Forms
             this.CancelButton = AnnullaButton;
         }
 
-        private void RicercaGlobale_Load(object sender, EventArgs e)
+        private void RicercaGlobale_Load(object? sender, EventArgs e)
         {
             // Porta il cursore sulla prima casella all'apertura
             this.ActiveControl = MarcaBox;
         }
 
-        private void CercaButton_Click(object sender, EventArgs e)
+        private void CercaButton_Click(object? sender, EventArgs e)
         {
             // Creiamo l'oggetto Articolo (il nostro "blocco" di dati)
             Articolo filtro = new Articolo();
@@ -59,7 +59,7 @@ namespace Discotec2.Forms
             this.Close();
         }
 
-        private void AnnullaButton_Click(object sender, EventArgs e)
+        private void AnnullaButton_Click(object? sender, EventArgs e)
         {
             this.Close();
         }

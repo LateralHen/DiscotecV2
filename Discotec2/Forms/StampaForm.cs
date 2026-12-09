@@ -11,7 +11,7 @@ namespace Discotec2.Forms
         private const string ConnectionString = @"Data Source=C:\Discotec\Discotec.db;";
         // Queste variabili mantengono lo stato tra una pagina e l'altra
         private string _colonnaDB;      // Salva il nome della colonna SQL (es. "Marca")
-        private DataTable _dtDati;      // Contiene tutti i risultati estratti dal DB
+        private DataTable _dtDati = new DataTable();      // Contiene tutti i risultati estratti dal DB
         private int _rigaStampata = 0;  // Funge da segnalibro: "a che riga della lista sono arrivato?"
         private int _numeroPagina = 0;  // Conta le pagine per l'intestazione
 
@@ -55,7 +55,8 @@ namespace Discotec2.Forms
         }
         private void printDocument1_PrintPage(object sender, PrintPageEventArgs e)
         {
-            Graphics g = e.Graphics; // Il nostro pennello virtuale
+            Graphics? g = e.Graphics; // Il nostro pennello virtuale
+            if (g == null) return;
             _numeroPagina++;         // Incremento ad ogni nuovo foglio
 
             // Definiamo i font (Courier New garantisce che ogni lettera occupi lo stesso spazio)
@@ -124,6 +125,7 @@ namespace Discotec2.Forms
             // Se arriviamo qui, i dati sono finiti
             e.HasMorePages = false;
             _rigaStampata = 0; // Reset totale per la prossima volta che si aprirà la finestra
+            _numeroPagina = 0; // Così stampando dall'anteprima la numerazione riparte da 1
         }
 
         private void CampoBox_KeyDown(object sender, KeyEventArgs e)
