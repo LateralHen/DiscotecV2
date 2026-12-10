@@ -1,0 +1,53 @@
+# Verifica automatica: a ogni push e a ogni pull request GitHub compila il progetto
+# e, se esistono progetti di test, li esegue. Il risultato (spunta verde o croce rossa)
+# compare accanto al commit su GitHub.
+name: Verifica
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch: # permette di lanciarlo a mano dalla scheda "Actions"
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    # Serve Windows: è un'app WinForms a 32 bit (x86) che usa il driver Jet di Access.
+    runs-on: windows-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v7
+
+      - name: Installa .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Ripristina i pacchetti NuGet
+        run: dotnet restore Discotec2.slnx
+
+      - name: Compila (Release, x86)
+        run: dotnet build Discotec2.slnx -c Release -p:Platform=x86 --no-restore
+
+      - name: Esegui i test
+        shell: pwsh
+        run: |
+          $test = Get-ChildItem -Recurse -Filter *.csproj | Where-Object { $_.Name -match 'Test' }
+          if (-not $test) {
+            Write-Host "Nessun progetto di test trovato: salto i test."
+            exit 0
+          }
+          foreach ($p in $test) {
+            dotnet test $p.FullName -c Release -p:Platform=x86 --logger "trx" --results-directory TestResults
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Salva i risultati dei test
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: risultati-test
+          path: TestResults
+          if-no-files-found: ignore

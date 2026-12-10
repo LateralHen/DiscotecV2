@@ -1,0 +1,67 @@
+# Release automatica: quando si pubblica un tag che inizia per "v" (es. v2.1.0)
+# GitHub compila il programma, lo impacchetta in uno zip pronto da copiare sul PC
+# del negozio (non serve installare .NET) e crea la pagina della release con lo zip allegato.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # serve per creare la release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v7
+
+      - name: Installa .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Ricava il numero di versione dal tag
+        id: versione
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart('v')
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "ver=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Esegui i test (se ci sono)
+        shell: pwsh
+        run: |
+          $test = Get-ChildItem -Recurse -Filter *.csproj | Where-Object { $_.Name -match 'Test' }
+          foreach ($p in $test) {
+            dotnet test $p.FullName -c Release -p:Platform=x86
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Pubblica il programma (Windows 32 bit, .NET incluso)
+        run: >
+          dotnet publish Discotec2/Discotec2.csproj
+          -c Release -r win-x86 --self-contained true
+          -p:Version=${{ steps.versione.outputs.ver }}
+          -o pubblicazione/Discotec2
+
+      - name: Controlla che non ci siano database nel pacchetto
+        shell: pwsh
+        run: |
+          $db = Get-ChildItem pubblicazione -Recurse -Include *.mdb,*.accdb,*.db,*.ldb
+          if ($db) { $db | ForEach-Object { Write-Host "Trovato: $_" }; throw "Il pacchetto contiene file di database" }
+
+      - name: Crea lo zip
+        shell: pwsh
+        run: Compress-Archive -Path pubblicazione/Discotec2 -DestinationPath "Discotec2-${{ steps.versione.outputs.tag }}.zip"
+
+      - name: Crea la release su GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ steps.versione.outputs.tag }}"
+          "Discotec2-${{ steps.versione.outputs.tag }}.zip"
+          --title "Discotec2 ${{ steps.versione.outputs.tag }}"
+          --generate-notes
