@@ -82,13 +82,23 @@ Non implementate: *Fornitori, Venduti distribuzione, Venduti*.
 
 Le voci esistono nel menu ma non fanno ancora nulla:
 - **Fornitori**: Stampa.
-- **Servizio**: Copie di sicurezza, Ripristino dati, Riorganizzazione mensile, Imposta distribuzione, Azzera venduti distribuzione, Azzera venduti.
+- **Servizio**: Riorganizzazione mensile, Imposta distribuzione, Azzera venduti distribuzione, Azzera venduti.
 
 ### Servizio – Importa da database esterno
 
 In fondo al menu **Servizio** c'è **Importa da database esterno (Access, Excel, CSV, SQLite)...** (tasto **Ctrl+I**): una procedura guidata in 4 passi che legge un archivio esterno (anche un vecchio `.mdb` di Access 2000/2003), abbina le colonne a quelle del gestionale, mostra un'anteprima e importa, con copia di sicurezza automatica e possibilità di fare prima una prova senza salvare.
 Anche **Caricamento archivio ASCII** apre questa procedura, già impostata per i file di testo.
 Dettagli in [importazione.md](importazione.md).
+
+### Servizio – Copie di sicurezza e Ripristino dati
+
+- Alla prima apertura di ogni giornata il programma salva una copia in `C:\Discotec\Backup` e tiene le ultime 30.
+- **Copie di sicurezza** ne fa una subito e propone di salvarla anche altrove (per esempio su una chiavetta USB). È la copia che serve se si rompe il disco.
+- **Ripristino dati** rimette i dati di una copia. Prima salva quelli attuali, così si può tornare indietro.
+
+### Servizio – Controlla aggiornamenti
+
+All'avvio il programma controlla se c'è una versione nuova. Rispondendo **Sì** la scarica, fa una copia dei dati, si aggiorna e si riapre. Con **No** lo richiede al prossimo avvio. Senza Internet non succede niente.
 
 ## Uscita
 Chiude il programma.
