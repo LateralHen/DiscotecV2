@@ -115,17 +115,22 @@ namespace Discotec2.Data.Importazione
         /// Copia di sicurezza completa del database (API di backup di SQLite, sicura anche se il file è in uso).
         /// Restituisce il percorso della copia, nella sottocartella "Backup" accanto al database.
         /// </summary>
-        public static string CreaBackup(string percorso)
+        public static string CreaBackup(string percorso, string motivo = "prima_import")
         {
             string cartella = Path.Combine(Path.GetDirectoryName(percorso) ?? ".", "Backup");
             Directory.CreateDirectory(cartella);
             string copia = Path.Combine(cartella,
-                $"{Path.GetFileNameWithoutExtension(percorso)}_prima_import_{DateTime.Now:yyyyMMdd_HHmmss}{Path.GetExtension(percorso)}");
+                $"{Path.GetFileNameWithoutExtension(percorso)}_{motivo}_{DateTime.Now:yyyyMMdd_HHmmss}{Path.GetExtension(percorso)}");
 
-            using var origine = Apri(percorso);
-            using var destinazione = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = copia, Pooling = false }.ConnectionString);
-            destinazione.Open();
-            origine.BackupDatabase(destinazione);
+            // Si scrive su un nome provvisorio: una copia interrotta a metà non deve sembrare buona
+            string provvisorio = copia + ".tmp";
+            using (var origine = Apri(percorso))
+            using (var destinazione = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = provvisorio, Pooling = false }.ConnectionString))
+            {
+                destinazione.Open();
+                origine.BackupDatabase(destinazione);
+            }
+            File.Move(provvisorio, copia, overwrite: true);
             return copia;
         }
     }

@@ -41,4 +41,4 @@ dotnet run --project Discotec2/Discotec2.csproj
 
 Funzionano: ricerca per codice, ricerca globale e per singolo campo, elenco articoli, scheda articolo (visualizza/modifica), vendita/reso da barcode, stampe per Titolo/Marca/Autore/Esecutore.
 
-Non ancora implementati (voci di menu presenti ma senza effetto): menu **Fornitori**, **Servizio** (backup, ripristino, riorganizzazione, import ASCII, azzeramenti), stampe **Fornitori / Venduti / Venduti distribuzione**, e nell'elenco articoli **Elimina / Cerca / Successivi / Precedenti**. L'inserimento di un **nuovo articolo** non salva ancora nulla. Dettagli in [docs/problemi-noti.md](docs/problemi-noti.md).
+Non ancora implementati (voci di menu presenti ma senza effetto): **Fornitori → Stampa**, **Servizio** (riorganizzazione mensile, imposta distribuzione, azzeramenti), stampe **Fornitori / Venduti / Venduti distribuzione**, e nell'elenco articoli **Elimina / Cerca**. Dettagli in [docs/problemi-noti.md](docs/problemi-noti.md).

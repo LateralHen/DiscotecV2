@@ -1,6 +1,6 @@
 # Release automatica: quando si pubblica un tag che inizia per "v" (es. v2.1.0)
-# GitHub compila il programma, lo impacchetta in uno zip pronto da copiare sul PC
-# del negozio (non serve installare .NET) e crea la pagina della release con lo zip allegato.
+# GitHub compila il programma, crea e prova l'installer (non serve installare .NET) e pubblica
+# la release. I PC del negozio la trovano da soli al prossimo avvio del programma.
 name: Release
 
 on:
@@ -40,28 +40,25 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Pubblica il programma (Windows 32 bit, .NET incluso)
-        run: >
-          dotnet publish Discotec2/Discotec2.csproj
-          -c Release -r win-x86 --self-contained true
-          -p:Version=${{ steps.versione.outputs.ver }}
-          -o pubblicazione/Discotec2
-
-      - name: Controlla che non ci siano database nel pacchetto
+      - name: Compila e crea l'installer
         shell: pwsh
-        run: |
-          $db = Get-ChildItem pubblicazione -Recurse -Include *.mdb,*.accdb,*.db,*.ldb
-          if ($db) { $db | ForEach-Object { Write-Host "Trovato: $_" }; throw "Il pacchetto contiene file di database" }
+        run: ./installer/crea-installer.ps1 -Versione "${{ steps.versione.outputs.ver }}"
+
+      - name: Prova l'installer
+        shell: pwsh
+        run: ./installer/prova-installer.ps1 -Setup "pubblicazione/Discotec2-Setup-v${{ steps.versione.outputs.ver }}.exe"
 
       - name: Crea lo zip
         shell: pwsh
         run: Compress-Archive -Path pubblicazione/Discotec2 -DestinationPath "Discotec2-${{ steps.versione.outputs.tag }}.zip"
 
+      # Un tag con il trattino (es. v2.1.0-beta1) è una versione di prova: i PC già installati non la propongono
       - name: Crea la release su GitHub
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "${{ steps.versione.outputs.tag }}"
-          "Discotec2-${{ steps.versione.outputs.tag }}.zip"
-          --title "Discotec2 ${{ steps.versione.outputs.tag }}"
-          --generate-notes
+        run: |
+          $tag = "${{ steps.versione.outputs.tag }}"
+          $opzioni = @('--title', "Discotec2 $tag", '--generate-notes')
+          if ($tag.Contains('-')) { $opzioni += '--prerelease' }
+          gh release create $tag "pubblicazione/Discotec2-Setup-$tag.exe" "Discotec2-$tag.zip" @opzioni

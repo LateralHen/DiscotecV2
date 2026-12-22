@@ -251,7 +251,7 @@
             // 
             copieDiSicurenzaToolStripMenuItem.Name = "copieDiSicurenzaToolStripMenuItem";
             copieDiSicurenzaToolStripMenuItem.Size = new Size(266, 24);
-            copieDiSicurenzaToolStripMenuItem.Text = "Copie di sicurenza";
+            copieDiSicurenzaToolStripMenuItem.Text = "Copie di sicurezza";
             // 
             // ripristinoDatiToolStripMenuItem
             // 

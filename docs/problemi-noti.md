@@ -24,7 +24,7 @@ Elenco ricavato dalla lettura del codice (dicembre 2026). Aggiornato il 4 dicemb
 ## Funzioni non ancora implementate
 
 - Menu **Fornitori** → Stampa. (Fornitori → Elenco è stato implementato con `FornitoriElencoForm`, che mostra la tabella `Fornitori`.)
-- Menu **Servizio**: Copie di sicurezza, Ripristino dati, Riorganizzazione mensile, Imposta distribuzione, Caricamento archivio ASCII, Azzera venduti distribuzione, Azzera venduti.
+- Menu **Servizio**: Riorganizzazione mensile, Imposta distribuzione, Caricamento archivio ASCII, Azzera venduti distribuzione, Azzera venduti.
 - **Stampa** → Fornitori, Venduti distribuzione, Venduti.
 - **Elenco articoli** → Elimina, Cerca (Successivi e Precedenti sono stati implementati).
 - **Vendita**: campo Cliente, registro delle vendite (oggi cambia solo la giacenza, nessuno storico), messaggio di conferma.

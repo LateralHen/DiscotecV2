@@ -19,6 +19,7 @@ namespace Discotec2.Forms
             CodiceVenditaBox.TextChanged += (s, e) => _codiceVendita = null;
 
             AggiungiVociImportazione();
+            AggiungiVociServizio();
         }
 
         // -------------------- SERVIZIO - IMPORTAZIONE DA ARCHIVI ESTERNI -------------------

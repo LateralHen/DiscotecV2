@@ -42,14 +42,26 @@ dotnet run --project Discotec2/Discotec2.csproj
 
 L'eseguibile finisce in `Discotec2/bin/<Configurazione>/net10.0-windows/Discotec2.exe`.
 
-## Distribuire su un altro PC
+## Installare sul PC del negozio
+
+1. Scarica `Discotec2-Setup-vX.Y.Z.exe` dalla pagina delle release e aprilo.
+2. Se Windows mostra "PC protetto da Windows": **Ulteriori informazioni → Esegui comunque** (l'installer non è firmato).
+3. Al primo avvio carica i dati con **Servizio → Importa da database esterno**, usando una *copia* del vecchio `.mdb`.
+
+Non serve la password di amministratore. Il programma va in `%LOCALAPPDATA%\Programs\Discotec2`, i dati restano in `C:\Discotec` e non vengono toccati né aggiornando né disinstallando.
+
+## Pubblicare una versione nuova
 
 ```powershell
-dotnet publish Discotec2/Discotec2.csproj -c Release -r win-x64 --self-contained true
+git tag v2.1.0
+git push origin v2.1.0
 ```
 
-Poi copia la cartella `publish` sul PC del negozio e il database in `C:\Discotec\Discotec.db`. Con `--self-contained false` serve installare il .NET 10 Desktop Runtime.
+GitHub compila, prova l'installer e pubblica la release; i PC con il programma installato la propongono al prossimo avvio.
+Un tag con il trattino (`v2.1.0-beta1`) crea una versione di prova, che non viene proposta a nessuno.
+
+L'aggiornamento automatico funziona solo finché il repository è pubblico.
 
 ## Backup
 
-Il menu *Servizio → Copie di sicurezza* non è ancora implementato. Per ora fai il backup copiando `C:\Discotec\Discotec.db` a programma chiuso.
+Vedi [funzionalita.md](funzionalita.md), menu Servizio.

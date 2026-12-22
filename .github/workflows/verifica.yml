@@ -51,3 +51,11 @@ jobs:
           name: risultati-test
           path: TestResults
           if-no-files-found: ignore
+
+      - name: Crea l'installer di prova
+        shell: pwsh
+        run: ./installer/crea-installer.ps1 -Versione 0.0.1
+
+      - name: Prova l'installer
+        shell: pwsh
+        run: ./installer/prova-installer.ps1 -Setup pubblicazione/Discotec2-Setup-v0.0.1.exe
